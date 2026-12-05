@@ -53,7 +53,20 @@
     "user_email_conflict": "This email address is linked to another account. Contact support.",
     "auth_unavailable": "Sign-in is temporarily unavailable. Please try again shortly.",
     "service_unavailable": "The service is temporarily unavailable.",
-    "internal_error": "An unexpected error occurred. Please try again."
+    "internal_error": "An unexpected error occurred. Please try again.",
+    "ai_tool_not_found": "This AI tool was not found.",
+    "ai_tool_archived": "This tool is archived. Restore it before making changes.",
+    "catalog_entry_not_found": "The selected catalog entry no longer exists.",
+    "invalid_website": "Enter a valid website address, such as https://example.com.",
+    "invalid_tool_name": "The name must contain letters or numbers.",
+    "invalid_domain": "Enter a valid domain, such as example.com.",
+    "invalid_alias": "The alternative name must contain letters or numbers.",
+    "owner_not_member": "The internal owner must be a member of this organization.",
+    "duplicate_tool": "This tool is already in the inventory.",
+    "possible_duplicate": "A tool with a similar name is already in the inventory.",
+    "alias_taken": "This name or domain already identifies another tool.",
+    "alias_protected": "This identifier comes from the tool's own name or website. Change those instead.",
+    "alias_not_found": "This identifier no longer exists."
   },
   "roles": {
     "owner": "Owner",
@@ -170,13 +183,15 @@
     "switchOrganization": "Switch organization",
     "createOrganization": "Create organization",
     "language": "Language",
-    "account": "Account menu"
+    "account": "Account menu",
+    "discovery": "AI discovery",
+    "inventory": "AI inventory"
   },
   "overview": {
     "title": "Overview",
     "subtitle": "The state of AI use and governance in {organization}",
     "inventoryEmptyTitle": "No AI tools in the inventory yet",
-    "inventoryEmptyBody": "Once discovery sources are connected or tools are added, this overview will show which AI tools are in use, their approval status and their risk.",
+    "inventoryEmptyBody": "Once AI tools are added to the inventory or discovered by a connected source, this overview shows them with their approval status.",
     "setupTitle": "Set up your workspace",
     "setupInviteTitle": "Invite your team",
     "setupInviteBody": "Add the administrators and security managers who will review AI tools.",
@@ -184,7 +199,17 @@
     "setupDepartmentsBody": "Departments let you see AI adoption by team.",
     "setupSecurityTitle": "Protect your account",
     "setupSecurityBody": "Enable two-factor authentication for your account.",
-    "open": "Open"
+    "open": "Open",
+    "statTotal": "AI tools",
+    "statApproved": "Approved",
+    "statNeedsReview": "Need review",
+    "statRestricted": "Restricted or blocked",
+    "statAdded": "{count, plural, one {# added} other {# added}} in the last 30 days",
+    "basis": "Counts come from the AI inventory, not from measured usage.",
+    "recentTitle": "Recently added",
+    "viewInventory": "View inventory",
+    "setupInventoryTitle": "Add your AI tools",
+    "setupInventoryBody": "Record the AI tools you already know about, such as ChatGPT or Copilot."
   },
   "settings": {
     "title": "Settings",
@@ -285,5 +310,169 @@
       "body": "We received a request to reset your password. Open this link to choose a new one:"
     },
     "footer": "If you did not request this, you can ignore this email."
+  },
+  "inventory": {
+    "title": "AI inventory",
+    "description": "Every AI tool known in {organization}, with its approval status and the evidence behind it.",
+    "add": "Add AI tool",
+    "searchPlaceholder": "Search by name or vendor",
+    "filters": "Filters",
+    "allCategories": "All categories",
+    "allStatuses": "All statuses",
+    "allDepartments": "All departments",
+    "active": "Active",
+    "archived": "Archived",
+    "sortLabel": "Sort",
+    "sort": {
+      "name": "Name",
+      "last_observed": "Last observed",
+      "created": "Recently added"
+    },
+    "columnName": "Tool",
+    "columnCategory": "Category",
+    "columnStatus": "Approval",
+    "columnDepartment": "Department",
+    "columnEvidence": "Evidence",
+    "columnLastObserved": "Last observed",
+    "evidenceCount": "{count, plural, one {# observation} other {# observations}}",
+    "emptyTitle": "No AI tools yet",
+    "emptyBody": "Add the AI tools your organization uses. Discovery integrations will add more automatically once connected.",
+    "noResults": "No tools match these filters.",
+    "noArchived": "No archived tools.",
+    "clearFilters": "Clear filters",
+    "pagination": "{from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "category": {
+      "general_assistant": "General AI assistant",
+      "coding_assistant": "AI coding assistant",
+      "image_video_generation": "Image and video generation",
+      "writing_productivity": "Writing and productivity",
+      "research": "Research",
+      "meeting_assistant": "Meeting assistant",
+      "transcription": "Transcription",
+      "saas_ai_feature": "AI feature in a SaaS product",
+      "automation_platform": "Automation platform",
+      "ai_agent": "AI agent",
+      "other": "Other"
+    },
+    "toolType": {
+      "standalone": "Standalone application",
+      "embedded_feature": "Feature embedded in another product",
+      "internal": "Internal (custom) application",
+      "agent_workflow": "Agent or automated workflow"
+    },
+    "approval": {
+      "discovered": "Discovered",
+      "needs_review": "Needs review",
+      "approved": "Approved",
+      "approved_with_restrictions": "Approved with restrictions",
+      "restricted": "Restricted",
+      "blocked": "Blocked"
+    },
+    "source": {
+      "manual": "Manual entry"
+    },
+    "observationType": {
+      "manual_entry": "Added manually",
+      "application_discovered": "Application discovered",
+      "application_authorized": "Application authorized",
+      "application_assigned": "Application assigned to users",
+      "activity_observed": "Activity observed"
+    },
+    "observationTypeHint": {
+      "manual_entry": "An administrator recorded this tool. This is not evidence of usage.",
+      "application_discovered": "The tool was found in a connected system. This is not evidence of usage.",
+      "application_authorized": "Access to organizational data was granted. This is not evidence of usage.",
+      "application_assigned": "The tool was assigned to users. This is not evidence of usage.",
+      "activity_observed": "Activity with this tool was observed."
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "form": {
+      "createTitle": "Add an AI tool",
+      "editTitle": "Edit {name}",
+      "catalogLabel": "Start from a known tool",
+      "catalogPlaceholder": "Search, e.g. ChatGPT",
+      "catalogHint": "Fills in the details below. You can also enter a tool that is not listed.",
+      "catalogSelected": "Based on {name} ({vendor})",
+      "catalogClear": "Clear",
+      "name": "Name",
+      "vendor": "Vendor",
+      "website": "Website",
+      "websitePlaceholder": "https://",
+      "category": "Category",
+      "toolType": "Type",
+      "approvalStatus": "Approval status",
+      "department": "Department",
+      "noDepartment": "No department",
+      "owner": "Internal owner",
+      "noOwner": "No owner",
+      "description": "Description",
+      "businessPurpose": "Business purpose",
+      "notes": "Internal notes",
+      "optional": "Optional",
+      "submitCreate": "Add tool",
+      "submitEdit": "Save changes",
+      "created": "{name} added to the inventory.",
+      "updated": "Changes saved.",
+      "duplicateTitle": "Already in the inventory",
+      "duplicateBody": "This tool is already recorded. Open the existing entry instead of adding it twice.",
+      "similarTitle": "Similar tools found",
+      "similarBody": "Check whether one of these is the same tool. If not, you can add it anyway.",
+      "createAnyway": "Add anyway",
+      "matchReason": {
+        "name": "same name",
+        "domain": "same domain",
+        "similar_name": "similar name"
+      },
+      "matchArchived": "archived",
+      "open": "Open"
+    },
+    "detail": {
+      "back": "AI inventory",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "archiveTitle": "Archive {name}?",
+      "archiveBody": "The tool is hidden from the inventory and counts. Its evidence is kept, and you can restore it at any time.",
+      "archived": "Tool archived.",
+      "restored": "Tool restored.",
+      "archivedBanner": "This tool is archived. It is excluded from the inventory and counts.",
+      "details": "Details",
+      "notSet": "Not set",
+      "catalog": "Catalog entry",
+      "firstObserved": "First observed",
+      "lastObserved": "Last observed",
+      "evidenceTitle": "Discovery evidence",
+      "evidenceBody": "Each observation is kept as recorded and never overwritten. The type states exactly what it proves.",
+      "evidenceEmpty": "No observations.",
+      "recordedBy": "Recorded by {name}",
+      "usageTitle": "Usage",
+      "usageUnavailable": "No usage data. None of the connected sources provides evidence of how this tool is used, so no usage figures are shown.",
+      "identifiersTitle": "Identifiers",
+      "identifiersBody": "Names and domains that identify this tool. They are used to match discoveries and prevent duplicates.",
+      "kind": {
+        "name": "Name",
+        "domain": "Domain"
+      },
+      "aliasSource": {
+        "tool": "From name or website",
+        "catalog": "From catalog",
+        "manual": "Added manually"
+      },
+      "addIdentifier": "Add",
+      "identifierPlaceholder": {
+        "name": "Alternative name",
+        "domain": "example.com"
+      },
+      "identifierAdded": "Identifier added.",
+      "identifierRemoved": "Identifier removed.",
+      "removeIdentifier": "Remove {value}",
+      "identifierKind": "Identifier type"
+    }
   }
 }

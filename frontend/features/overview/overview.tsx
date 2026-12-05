@@ -1,30 +1,39 @@
 "use client";
 
 import { ArrowRight, Boxes, Network, ShieldCheck, Users, type LucideIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
-import { EmptyState } from "@/components/shared/states";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState, ErrorState } from "@/components/shared/states";
 import { PageHeader } from "@/components/shared/page-header";
+import { useInventorySummary } from "@/features/inventory/api";
+import { ApprovalBadge } from "@/features/inventory/approval-badge";
 import { useActiveOrganization } from "@/features/organizations/active-organization";
 import { Link } from "@/i18n/navigation";
+import type { ApprovalStatus, InventorySummary } from "@/lib/api/types";
 
 interface SetupStep {
   href: string;
   icon: LucideIcon;
-  title: "setupInviteTitle" | "setupDepartmentsTitle" | "setupSecurityTitle";
-  body: "setupInviteBody" | "setupDepartmentsBody" | "setupSecurityBody";
+  title: "setupInventoryTitle" | "setupInviteTitle" | "setupDepartmentsTitle" | "setupSecurityTitle";
+  body: "setupInventoryBody" | "setupInviteBody" | "setupDepartmentsBody" | "setupSecurityBody";
   visible: boolean;
 }
 
 /**
- * Phase 0 overview. It shows no metrics: there is no inventory data yet, and the
- * dashboard must never display numbers it cannot back with evidence.
+ * Counts come only from the AI inventory. No usage metrics are shown: no connected
+ * source provides usage evidence yet, and the dashboard never shows numbers it
+ * cannot back with evidence.
  */
 export function Overview() {
   const t = useTranslations("overview");
-  const { organization, can } = useActiveOrganization();
+  const { organization, organizationId, can } = useActiveOrganization();
+  const canRead = can("inventory:read");
+  const summary = useInventorySummary(organizationId, canRead);
+  const isEmpty = summary.data?.total === 0;
 
   const steps: SetupStep[] = [
+    { href: "/inventory", icon: Boxes, title: "setupInventoryTitle", body: "setupInventoryBody", visible: can("inventory:manage") && isEmpty },
     { href: "/settings/members", icon: Users, title: "setupInviteTitle", body: "setupInviteBody", visible: can("members:invite") },
     { href: "/settings/departments", icon: Network, title: "setupDepartmentsTitle", body: "setupDepartmentsBody", visible: can("departments:manage") },
     { href: "/settings/profile", icon: ShieldCheck, title: "setupSecurityTitle", body: "setupSecurityBody", visible: true },
@@ -34,7 +43,20 @@ export function Overview() {
     <>
       <PageHeader title={t("title")} description={t("subtitle", { organization: organization?.name ?? "" })} />
       <div className="space-y-8">
-        <EmptyState icon={Boxes} title={t("inventoryEmptyTitle")} description={t("inventoryEmptyBody")} />
+        {!canRead ? null : summary.isLoading ? (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+        ) : summary.error ? (
+          <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
+        ) : isEmpty || !summary.data ? (
+          <EmptyState icon={Boxes} title={t("inventoryEmptyTitle")} description={t("inventoryEmptyBody")} />
+        ) : (
+          <SummaryView summary={summary.data} />
+        )}
+
         <section aria-labelledby="setup-heading" className="space-y-3">
           <h2 id="setup-heading" className="text-sm font-medium">
             {t("setupTitle")}
@@ -61,5 +83,58 @@ export function Overview() {
         </section>
       </div>
     </>
+  );
+}
+
+function count(summary: InventorySummary, statuses: ApprovalStatus[]): number {
+  return statuses.reduce((sum, s) => sum + (summary.by_approval_status[s] ?? 0), 0);
+}
+
+function SummaryView({ summary }: { summary: InventorySummary }) {
+  const t = useTranslations("overview");
+  const format = useFormatter();
+  const stats = [
+    { label: t("statTotal"), value: summary.total, href: "/inventory" },
+    { label: t("statApproved"), value: count(summary, ["approved", "approved_with_restrictions"]) },
+    { label: t("statNeedsReview"), value: count(summary, ["needs_review", "discovered"]) },
+    { label: t("statRestricted"), value: count(summary, ["restricted", "blocked"]) },
+  ];
+
+  return (
+    <section aria-label={t("statTotal")} className="space-y-6">
+      <div className="space-y-2">
+        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-lg border bg-card p-4">
+              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+              <dd className="mt-1 text-2xl font-semibold tabular-nums">{format.number(stat.value, "integer")}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-xs text-muted-foreground">
+          {t("statAdded", { count: summary.added_last_30_days })} · {t("basis")}
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-medium">{t("recentTitle")}</h2>
+          <Link href="/inventory" className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+            {t("viewInventory")} <ArrowRight className="size-3" aria-hidden />
+          </Link>
+        </div>
+        <ul className="divide-y rounded-lg border">
+          {summary.recent.map((tool) => (
+            <li key={tool.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <Link href={`/inventory/${tool.id}`} className="min-w-0 truncate text-sm font-medium hover:underline">
+                {tool.name}
+                {tool.vendor ? <span className="ml-2 font-normal text-muted-foreground">{tool.vendor}</span> : null}
+              </Link>
+              <ApprovalBadge status={tool.approval_status} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

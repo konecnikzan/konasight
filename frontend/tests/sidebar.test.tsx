@@ -57,4 +57,17 @@ describe("Sidebar", () => {
     expect(screen.getByText("Acme Inc.")).toBeInTheDocument();
     expect(screen.getByText("Employee")).toBeInTheDocument();
   });
+
+  it("hides the AI discovery section without inventory:read", () => {
+    renderWithIntl(<Sidebar />);
+    expect(screen.queryByText("AI discovery")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "AI inventory" })).not.toBeInTheDocument();
+  });
+
+  it("shows the AI inventory with inventory:read", () => {
+    permissions = ["org:read", "inventory:read"];
+    renderWithIntl(<Sidebar />);
+    expect(screen.getByText("AI discovery")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "AI inventory" })).toHaveAttribute("href", "/inventory");
+  });
 });

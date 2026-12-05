@@ -2,12 +2,13 @@
 
 import { authClient } from "@/lib/auth-client";
 
-/** Error thrown for any non-2xx API response, carrying the backend error code. */
+/** Error thrown for any non-2xx API response, carrying the backend error code and details. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly details: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = "ApiError";
@@ -96,7 +97,12 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const err = payload?.error;
-    throw new ApiError(response.status, err?.code ?? "generic", err?.message ?? response.statusText);
+    throw new ApiError(
+      response.status,
+      err?.code ?? "generic",
+      err?.message ?? response.statusText,
+      err?.details ?? {},
+    );
   }
   return payload as T;
 }
