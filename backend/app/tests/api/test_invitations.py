@@ -62,18 +62,15 @@ def test_invitation_flow(
     assert actions == ["organization.created", "member.invited", "member.joined"]
 
 
-def test_invitation_email_is_localised(
+def test_invitation_email_uses_unprefixed_default_locale_link(
     api: Api, owner_org: tuple[Identity, uuid.UUID], outbox: list[SentEmail]
 ) -> None:
     owner, org_id = owner_org
-    api.client.patch(
-        "/api/v1/organizations/current",
-        json={"default_locale": "sl"},
-        headers=api.headers(owner, org_id),
-    )
     _invite(api, owner, org_id, "maja@example.com")
-    assert outbox[-1].subject.startswith("Povabljeni")
-    assert "/sl/invite/" in outbox[-1].body
+    assert outbox[-1].subject.startswith("You have been invited")
+    assert "http://localhost:3000/invite/" in outbox[-1].body
+    assert "/en/invite/" not in outbox[-1].body
+    assert "(UTC)" in outbox[-1].body
 
 
 def test_token_cannot_be_reused(

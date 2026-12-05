@@ -24,7 +24,7 @@ vi.mock("@/features/organizations/active-organization", () => ({
       email: "ana@example.com",
       display_name: "Ana Novak",
       locale: null,
-      memberships: [{ organization_id: "o1", organization_name: "Acme d.o.o.", organization_slug: "acme", role: "employee" }],
+      memberships: [{ organization_id: "o1", organization_name: "Acme Inc.", organization_slug: "acme", role: "employee" }],
     },
     organizationId: "o1",
     switchOrganization: vi.fn(),
@@ -52,9 +52,9 @@ describe("Sidebar", () => {
   });
 
   it("marks the current page and shows the organization", () => {
-    renderWithIntl(<Sidebar />, "sl");
-    expect(screen.getByRole("link", { name: "Organizacija" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("Acme d.o.o.")).toBeInTheDocument();
-    expect(screen.getByText("Zaposleni")).toBeInTheDocument();
+    renderWithIntl(<Sidebar />);
+    expect(screen.getByRole("link", { name: "Organization" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Acme Inc.")).toBeInTheDocument();
+    expect(screen.getByText("Employee")).toBeInTheDocument();
   });
 });

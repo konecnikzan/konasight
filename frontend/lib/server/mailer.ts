@@ -3,16 +3,16 @@ import { createTranslator } from "next-intl";
 
 import { routing, type AppLocale } from "../../i18n/routing";
 import en from "../../messages/en.json";
-import sl from "../../messages/sl.json";
 import { serverEnv } from "./env";
 
-const catalogs = { en, sl } as const;
+// One entry per supported language (see i18n/routing.ts).
+const catalogs: Record<AppLocale, typeof en> = { en };
 
 type AuthEmail = "verifyEmail" | "resetPassword";
 
 /**
  * Auth emails are localised from the locale prefix of the callback URL that the
- * client passed (e.g. `/sl/overview`), falling back to the default locale.
+ * client passed (e.g. `/de/overview`), falling back to the default locale.
  */
 export function localeFromUrl(url: string): AppLocale {
   try {

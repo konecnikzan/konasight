@@ -33,7 +33,7 @@ If the repository already contains code, extend the existing implementation inst
 
 # 2. PRODUCT CONTEXT
 
-We are building an AI Visibility & Governance platform for Slovenian SMEs and mid-market companies, initially targeting organizations with 50–500 employees.
+We are building an AI Visibility & Governance platform for SMEs and mid-market companies worldwide (English-first, not tailored to any single country), initially targeting organizations with 50–500 employees.
 
 The product helps organizations:
 
@@ -71,7 +71,7 @@ The product has two connected pillars.
 - Security alerts.
 - Reporting.
 
-Do not build separate AI Agent Security or comprehensive EU AI Act compliance modules.
+Do not build separate AI Agent Security or comprehensive regulatory compliance modules (e.g. for the EU AI Act).
 
 Follow the scope and roadmap defined in `CLAUDE.md`.
 
@@ -109,7 +109,7 @@ Preferred stack:
 **Infrastructure**
 - Docker.
 - Docker Compose.
-- EU-region hosting.
+- EU-region hosting for all customers (single region).
 
 **Testing**
 - Pytest.
@@ -149,7 +149,7 @@ Do not introduce additional technologies without a clear reason.
 - Create reusable components.
 - Integrate frontend and backend.
 - Build tables, filters, forms, and charts.
-- Support Slovenian and English.
+- Support English; keep every user-facing string translatable and avoid country-specific assumptions.
 - Handle loading, empty, and error states.
 
 ### Security
@@ -232,7 +232,7 @@ Requirements:
 - Meaningful loading states.
 - Meaningful empty states.
 - Accessible UI.
-- Slovenian and English translations.
+- English translations in centralized catalogs (ready for additional languages).
 
 Do not create fake functionality.
 
@@ -373,7 +373,7 @@ At the end, provide:
 - Centralize API communication.
 - Avoid unnecessary client-side state.
 - Implement loading, empty, and error states.
-- Support Slovenian and English.
+- Support English; keep every user-facing string translatable and avoid country-specific assumptions.
 - Avoid unnecessary animations and decorative UI.
 
 # 7. DESIGN EXPECTATIONS
@@ -410,7 +410,7 @@ Prioritize:
 - FastAPI documentation.
 - SQLAlchemy documentation.
 - Next.js documentation.
-- Official GDPR and EU AI Act resources.
+- Official sources for each supported regulatory framework (GDPR and the EU AI Act first).
 
 Distinguish between:
 - Official provider capabilities.

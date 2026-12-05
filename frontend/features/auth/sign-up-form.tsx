@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { localePath } from "@/i18n/routing";
 
 import { AuthCard, FormError } from "./auth-card";
 import { safeNext, useAuthErrorMessage } from "./auth-error";
@@ -25,7 +26,11 @@ export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
 
   const schema = z.object({
-    name: z.string().trim().min(1, t("validation.required")).max(200, t("validation.maxLength", { max: 200 })),
+    name: z
+      .string()
+      .trim()
+      .min(1, t("validation.required"))
+      .max(200, t("validation.maxLength", { max: 200 })),
     email: z.email(t("validation.email")),
     password: z
       .string()
@@ -40,7 +45,7 @@ export function SignUpForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
-    const { error } = await authClient.signUp.email({ ...values, callbackURL: `/${locale}${next}` });
+    const { error } = await authClient.signUp.email({ ...values, callbackURL: localePath(locale, next) });
     if (error) {
       setError(authError(error));
       return;
@@ -64,7 +69,11 @@ export function SignUpForm() {
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <FormError message={error} />
         <FormField id="name" label={t("auth.signUp.name")} error={errors.name?.message}>
-          <Input autoComplete="name" {...fieldA11y("name", errors.name?.message)} {...form.register("name")} />
+          <Input
+            autoComplete="name"
+            {...fieldA11y("name", errors.name?.message)}
+            {...form.register("name")}
+          />
         </FormField>
         <FormField id="email" label={t("auth.signUp.email")} error={errors.email?.message}>
           <Input

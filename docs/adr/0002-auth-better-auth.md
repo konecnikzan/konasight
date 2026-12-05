@@ -28,6 +28,10 @@ processor count matter. Authorization must be enforced in the backend.
 - **Auth0 (EU tenant):** strong features, but B2B/enterprise SSO features sit on higher tiers, cost
   grows per user, and it adds a processor.
 
+> **Update (2026-12-05):** the market is now global ([ADR 0004](0004-global-market.md)), but all
+> data stays in one EU region. Self-hosting identity in our own EU database remains the deciding
+> factor.
+
 ## Consequences
 - We operate and patch the auth layer ourselves (dependency updates via Dependabot).
 - Two runtimes access Postgres, each with its own least-privilege role and schema.

@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { useUpdateMe } from "@/features/organizations/api";
 import { useActiveOrganization } from "@/features/organizations/active-organization";
 import { useErrorMessage } from "@/hooks/use-error-message";
+import { hasMultipleLocales } from "@/i18n/routing";
 import type { Locale } from "@/lib/api/types";
 
 import { TwoFactorSettings } from "./two-factor-settings";
@@ -47,7 +48,12 @@ export function ProfileSettings() {
           <CardContent>
             <form onSubmit={submit} noValidate className="max-w-md space-y-4">
               <FormField id="profile-name" label={t("settings.profile.name")} error={validation}>
-                <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" {...fieldA11y("profile-name", validation)} />
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  {...fieldA11y("profile-name", validation)}
+                />
               </FormField>
               <FormField id="profile-email" label={t("settings.profile.email")}>
                 <Input id="profile-email" value={me.email} readOnly disabled />
@@ -56,22 +62,28 @@ export function ProfileSettings() {
                 {update.isPending ? t("common.saving") : t("common.save")}
               </Button>
             </form>
-            <Separator className="my-6" />
-            <div className="space-y-1.5">
-              <p className="text-sm font-medium">{t("settings.profile.language")}</p>
-              <p className="text-sm text-muted-foreground">{t("settings.profile.languageHint")}</p>
-              <LocaleSwitcher
-                onChange={(next) => {
-                  if (next !== locale) update.mutate({ locale: next });
-                }}
-              />
-            </div>
+            {hasMultipleLocales ? (
+              <>
+                <Separator className="my-6" />
+                <div className="space-y-1.5">
+                  <p className="text-sm font-medium">{t("settings.profile.language")}</p>
+                  <p className="text-sm text-muted-foreground">{t("settings.profile.languageHint")}</p>
+                  <LocaleSwitcher
+                    onChange={(next) => {
+                      if (next !== locale) update.mutate({ locale: next });
+                    }}
+                  />
+                </div>
+              </>
+            ) : null}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t("settings.profile.security")}</CardTitle>
-            <CardDescription className="sr-only">{t("settings.profile.twoFactorDescription")}</CardDescription>
+            <CardDescription className="sr-only">
+              {t("settings.profile.twoFactorDescription")}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <TwoFactorSettings />

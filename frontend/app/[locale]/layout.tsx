@@ -5,6 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { locale } from "next/root-params";
 
 import { Providers } from "@/components/providers";
+import { BrowserTimeZone } from "@/components/shared/browser-time-zone";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
@@ -26,7 +27,9 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     <html lang={await locale()} className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="min-h-svh">
         <NextIntlClientProvider>
-          <Providers>{children}</Providers>
+          <BrowserTimeZone>
+            <Providers>{children}</Providers>
+          </BrowserTimeZone>
         </NextIntlClientProvider>
       </body>
     </html>

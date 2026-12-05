@@ -2,7 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { routing } from "./i18n/routing";
+import { isAppLocale, localePath, routing, type AppLocale } from "./i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -17,9 +17,9 @@ const PUBLIC_PATHS = [
   "/invite",
 ];
 
-function stripLocale(pathname: string): { locale: string; rest: string } {
+function stripLocale(pathname: string): { locale: AppLocale; rest: string } {
   const [, maybeLocale, ...rest] = pathname.split("/");
-  if (routing.locales.includes(maybeLocale as (typeof routing.locales)[number])) {
+  if (isAppLocale(maybeLocale)) {
     return { locale: maybeLocale, rest: `/${rest.join("/")}` };
   }
   return { locale: routing.defaultLocale, rest: pathname };
@@ -34,7 +34,7 @@ export default function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => rest === p || rest.startsWith(`${p}/`));
 
   if (!isPublic && !getSessionCookie(request)) {
-    const signIn = new URL(`/${locale}/sign-in`, request.url);
+    const signIn = new URL(localePath(locale, "/sign-in"), request.url);
     if (rest !== "/") signIn.searchParams.set("next", rest);
     return NextResponse.redirect(signIn);
   }

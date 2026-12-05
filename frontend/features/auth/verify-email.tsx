@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { localePath } from "@/i18n/routing";
 
 import { AuthCard } from "./auth-card";
 import { useAuthErrorMessage } from "./auth-error";
@@ -23,7 +24,10 @@ export function VerifyEmail() {
   const resend = async () => {
     if (!email) return;
     setSending(true);
-    const { error } = await authClient.sendVerificationEmail({ email, callbackURL: `/${locale}/overview` });
+    const { error } = await authClient.sendVerificationEmail({
+      email,
+      callbackURL: localePath(locale, "/overview"),
+    });
     setSending(false);
     if (error) toast.error(authError(error));
     else toast.success(t("resent"));

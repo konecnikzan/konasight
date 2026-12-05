@@ -209,7 +209,7 @@ class Api:
             headers["X-Organization-Id"] = str(org_id)
         return headers
 
-    def create_org(self, owner: Identity, name: str = "Acme d.o.o.") -> uuid.UUID:
+    def create_org(self, owner: Identity, name: str = "Acme Inc.") -> uuid.UUID:
         response = self.client.post(
             "/api/v1/organizations", json={"name": name}, headers=self.headers(owner)
         )

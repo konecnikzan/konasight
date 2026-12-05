@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -38,11 +39,24 @@ def test_first_request_provisions_user(api: Api, owner_engine: Engine) -> None:
 def test_update_profile(api: Api) -> None:
     ana = new_identity("ana")
     response = api.client.patch(
-        "/api/v1/me", json={"display_name": "Ana N.", "locale": "sl"}, headers=api.headers(ana)
+        "/api/v1/me", json={"display_name": "Ana N.", "locale": "en"}, headers=api.headers(ana)
     )
     assert response.status_code == 200
     assert response.json()["display_name"] == "Ana N."
-    assert response.json()["locale"] == "sl"
+    assert response.json()["locale"] == "en"
+
+
+@pytest.mark.parametrize("locale", ["sl", "de", "xx-YY", ""])
+def test_unsupported_locales_are_rejected(api: Api, locale: str) -> None:
+    ana = new_identity("ana")
+    response = api.client.patch("/api/v1/me", json={"locale": locale}, headers=api.headers(ana))
+    assert response.status_code == 422
+    org = api.client.post(
+        "/api/v1/organizations",
+        json={"name": "Acme", "default_locale": locale},
+        headers=api.headers(ana),
+    )
+    assert org.status_code == 422
 
 
 def test_create_organization_makes_creator_owner(api: Api, owner_engine: Engine) -> None:
@@ -97,12 +111,12 @@ def test_update_organization_by_role(api: Api, outbox: list[SentEmail]) -> None:
 
     ok = api.client.patch(
         "/api/v1/organizations/current",
-        json={"name": "Renamed", "default_locale": "sl"},
+        json={"name": "Renamed", "default_locale": "en"},
         headers=api.headers(admin, org_id),
     )
     assert ok.status_code == 200
     assert ok.json()["name"] == "Renamed"
-    assert ok.json()["default_locale"] == "sl"
+    assert ok.json()["default_locale"] == "en"
 
     denied = api.client.patch(
         "/api/v1/organizations/current",

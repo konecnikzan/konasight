@@ -17,7 +17,7 @@ from app.core.config import get_settings
 from app.core.db import set_rls_scope
 from app.core.errors import AppError, ConflictError, ForbiddenError, NotFoundError
 from app.models import Department, Invitation, Membership, Organization, User
-from app.models.enums import Locale, MembershipRole
+from app.models.enums import Locale, MembershipRole, locale_path
 from app.schemas.common import PageParams
 from app.security.deps import TenantContext
 from app.security.jwt import AuthClaims
@@ -146,8 +146,10 @@ def _send_invitation_email(
         locale,
         organization_name=organization.name,
         inviter_name=inviter.display_name or inviter.email,
-        accept_url=f"{base_url}/{locale.value}/invite/{token}",
-        expires_at=invitation.expires_at.strftime("%Y-%m-%d %H:%M"),
+        accept_url=f"{base_url}{locale_path(locale, f'/invite/{token}')}",
+        expires_at=invitation.expires_at.astimezone(UTC).strftime(
+            "%Y-%m-%d %H:%M"
+        ),  # "(UTC)" in template
     )
     return email.send_email(to=invitation.email, subject=subject, body=body)
 

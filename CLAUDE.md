@@ -2,8 +2,8 @@
 
 **Product name:** KonaSight
 **Product category:** B2B SaaS / AI Visibility / AI Governance  
-**Initial market:** Slovenia  
-**Expansion market:** European Union  
+**Market:** Global, English-first (no single-country focus)  
+**Data hosting:** EU region, for all customers  
 **Target customers:** SMEs and mid-market companies (50–500 employees)  
 **Primary users:** IT administrators, security managers, management  
 **Development approach:** Modular monolith  
@@ -93,15 +93,19 @@ We focus on a clearly defined problem: organizational AI visibility and governan
 
 # 2. TARGET MARKET AND USERS
 
-## 2.1 Initial Market
+## 2.1 Market
 
-Geographical priority:
+The product is built for a global market from the start. It is English-first and must
+not be tailored to any single country.
 
-1. Slovenia.
-2. Austria.
-3. Croatia.
-4. Germany.
-5. Rest of the EU.
+- Sell to organizations in any country; no country-specific defaults or assumptions.
+- English is the only interface language at launch. Additional languages are added
+  through the i18n mechanism (§8.4) when customer demand justifies them.
+- Customer data is hosted in the EU for all customers (single region). EU data
+  residency is part of the value proposition worldwide. Multi-region hosting is a
+  future option, not an MVP requirement.
+- Regulatory content is framework-neutral, with GDPR and the EU AI Act as the first
+  supported frameworks (§7).
 
 Ideal customer profile:
 
@@ -111,7 +115,8 @@ Ideal customer profile:
 - No dedicated AI governance department.
 - Limited internal cybersecurity resources.
 - Wants to understand and control AI adoption.
-- Needs practical GDPR and AI governance support.
+- Needs practical data-protection and AI governance support (e.g. GDPR, the EU AI Act or
+  comparable frameworks in its jurisdiction).
 
 The platform should also be usable by smaller companies with approximately 20–50 employees.
 
@@ -548,8 +553,8 @@ Support expiration dates and renewal requests.
 Generate and maintain internal AI acceptable-use policies.
 
 Support:
-- Slovenian.
 - English.
+- Additional languages through the i18n mechanism (§8.4) when needed.
 
 Policy topics:
 - Approved AI services.
@@ -682,7 +687,7 @@ Do not implement the following as part of the initial MVP.
 - Agent identity management.
 
 ### Advanced Compliance
-- Complete EU AI Act compliance management.
+- Complete regulatory compliance management (e.g. EU AI Act).
 - Legal certification.
 - Comprehensive AI system classification.
 - Full regulatory evidence vault.
@@ -749,7 +754,7 @@ Business logic must remain independent of provider-specific integration code.
 ### Infrastructure
 - Docker.
 - Docker Compose.
-- EU-region hosting.
+- EU-region hosting for all customers (single region).
 - Environment-based configuration.
 
 ### Testing
@@ -902,7 +907,7 @@ Select one based on:
 - Invitation workflows.
 - Account recovery.
 - Licensing.
-- EU data handling.
+- Data residency and data handling (EU hosting).
 - Compatibility with the chosen architecture.
 
 Do not implement custom password authentication without a strong reason.
@@ -1066,11 +1071,21 @@ Audit logs must be tenant-scoped and protected against unauthorized modification
 
 # 7. REGULATORY CONSIDERATIONS
 
-The platform operates in the EU.
+The platform serves customers worldwide and is hosted in the EU. It is therefore itself
+subject to GDPR as a processor, whatever the customer's location.
+
+Regulatory content is **framework-neutral**:
+- Core governance features (inventory, risk, approvals, policies) do not assume a
+  jurisdiction.
+- Regulations are modelled as named frameworks that content can reference. GDPR and
+  the EU AI Act are the first frameworks; others (e.g. UK GDPR, CCPA/CPRA, NIST AI RMF,
+  ISO/IEC 42001) are added when customer demand justifies them.
+- Never imply a framework applies to a customer without stating its scope (e.g. the EU
+  AI Act applies to AI placed on the EU market or used in the EU).
 
 Consider:
-- GDPR.
-- EU AI Act.
+- Applicable data-protection law (GDPR first).
+- AI-specific regulation (EU AI Act first).
 - Data processing responsibilities.
 - Data minimization.
 - Employee monitoring requirements.
@@ -1172,18 +1187,24 @@ Prioritize useful information over visual complexity.
 ## 8.4 Internationalization
 
 Support:
-- English (en).
-- Slovenian (sl).
+- English (en) at launch. It is the default and the fallback.
+
+The product must remain ready for additional languages, but must not be tailored to
+any single country.
 
 Requirements:
 - Centralized translation files.
 - No hardcoded user-facing strings.
-- Locale-aware dates.
-- Locale-aware numbers.
-- Consistent translation in frontend and generated reports.
-- Language selection.
-
-English is the initial development fallback.
+- Adding a language is a translation file plus registration in one place per app
+  (see README, "Adding a language"); no schema or code changes elsewhere.
+- Locale-aware dates and numbers.
+- Dates and times are shown in the viewer's own time zone. Server-generated content
+  (emails, reports) states its time zone explicitly (UTC unless configured).
+- No country-specific assumptions: time zones, currencies, date formats, legal entity
+  forms, phone or address formats.
+- The default language has no URL prefix; other languages use `/<locale>/…`.
+- Consistent translation in frontend, emails and generated reports.
+- Language selection appears only when more than one language is available.
 
 ---
 
@@ -1290,7 +1311,7 @@ Exit criteria:
 
 Build:
 - Policy templates.
-- Slovenian and English policies.
+- English policy templates (additional languages via i18n).
 - Policy editor.
 - Version management.
 - Employee acknowledgments.
@@ -1335,7 +1356,7 @@ Only consider after validating customer demand:
 - Advanced DLP.
 - AI agent governance.
 - MCP security.
-- EU AI Act evidence management.
+- Regulatory evidence management (e.g. EU AI Act).
 
 ---
 
@@ -1440,7 +1461,8 @@ A feature is complete only when:
 - Relevant tests pass.
 - Error handling exists.
 - Loading and empty states exist.
-- Slovenian and English are supported.
+- All user-facing text is translatable; no hardcoded language, time-zone or country
+  assumptions.
 - No secrets are exposed.
 - Documentation is updated where needed.
 

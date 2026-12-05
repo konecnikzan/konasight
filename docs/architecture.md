@@ -53,10 +53,19 @@ Errors always use `{"error": {"code", "message", "details"}}`; the frontend tran
 | `features/*` | Feature modules: data hooks (`api.ts`) and components |
 | `lib/api/client.ts` | The only HTTP client: bearer token (memory only), org selector, error mapping |
 | `lib/auth.ts` | Better Auth server configuration |
-| `messages/{en,sl}.json` | All user-facing strings, incl. auth emails; parity enforced by a test |
+| `messages/<locale>.json` | All user-facing strings, incl. auth emails. English only for now; a test enforces that every catalog matches English |
 | `proxy.ts` | Locale routing + optimistic (cookie-presence) auth redirect — UX only |
 
 Query keys for tenant data start with `["org", orgId, …]`, so cached data never crosses tenants.
+
+## Global market
+
+KonaSight is English-first and not tailored to any country ([ADR 0004](adr/0004-global-market.md)).
+The supported languages are listed once per app (`frontend/i18n/routing.ts` and the backend
+`Locale` enum). The database only checks the locale format, so a new language needs no
+migration. English URLs are unprefixed. The browser shows dates in the viewer's own time zone
+(`BrowserTimeZone`); the server renders in UTC, and emails label their times as UTC. All data is
+hosted in one EU region for every customer.
 
 ## Audit trail
 

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { routing } from "@/i18n/routing";
 import en from "@/messages/en.json";
-import sl from "@/messages/sl.json";
+
+/** Every catalog in messages/, keyed by locale. */
+const catalogs = Object.fromEntries(
+  Object.entries(import.meta.glob<Tree>("../messages/*.json", { eager: true, import: "default" })).map(
+    ([path, tree]) => [path.split("/").pop()!.replace(".json", ""), tree],
+  ),
+);
 
 type Tree = { [key: string]: string | Tree };
 
@@ -27,21 +34,25 @@ function placeholders(message: string): string[] {
 
 describe("translation catalogs", () => {
   const enFlat = flatten(en);
-  const slFlat = flatten(sl);
+  const others = Object.entries(catalogs).filter(([locale]) => locale !== "en");
 
-  it("have identical keys in English and Slovenian", () => {
-    expect(Object.keys(slFlat).sort()).toEqual(Object.keys(enFlat).sort());
+  it("exist for exactly the supported locales", () => {
+    expect(Object.keys(catalogs).sort()).toEqual([...routing.locales].sort());
   });
 
-  it("use the same placeholders in every message", () => {
-    for (const key of Object.keys(enFlat)) {
-      expect(placeholders(slFlat[key]), key).toEqual(placeholders(enFlat[key]));
-    }
+  it("name every supported locale", () => {
+    for (const locale of routing.locales) expect(enFlat[`locales.${locale}`], locale).toBeDefined();
+  });
+
+  it.each(others)("%s has the same keys and placeholders as English", (_locale, tree) => {
+    const flat = flatten(tree);
+    expect(Object.keys(flat).sort()).toEqual(Object.keys(enFlat).sort());
+    for (const key of Object.keys(enFlat)) expect(placeholders(flat[key]), key).toEqual(placeholders(enFlat[key]));
   });
 
   it("have no empty messages", () => {
-    for (const [key, value] of Object.entries({ ...enFlat, ...slFlat })) {
-      expect(value.trim(), key).not.toBe("");
+    for (const tree of Object.values(catalogs)) {
+      for (const [key, value] of Object.entries(flatten(tree))) expect(value.trim(), key).not.toBe("");
     }
   });
 

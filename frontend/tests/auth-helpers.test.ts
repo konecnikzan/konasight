@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { safeNext } from "@/features/auth/auth-error";
 import { localeFromUrl } from "@/lib/server/mailer";
+import { localePath } from "@/i18n/routing";
 
 describe("safeNext (open-redirect protection)", () => {
   it.each([
@@ -18,13 +19,20 @@ describe("safeNext (open-redirect protection)", () => {
 });
 
 describe("localeFromUrl", () => {
-  it("uses the locale of the callback URL", () => {
-    expect(localeFromUrl("http://localhost:3000/api/auth/verify-email?token=x&callbackURL=%2Fsl%2Foverview")).toBe("sl");
-    expect(localeFromUrl("http://localhost:3000/sl/reset-password?token=x")).toBe("sl");
+  it("reads unprefixed default-locale URLs as English", () => {
+    expect(localeFromUrl("http://localhost:3000/api/auth/verify-email?token=x&callbackURL=%2Foverview")).toBe("en");
+    expect(localeFromUrl("http://localhost:3000/reset-password?token=x")).toBe("en");
   });
 
-  it("falls back to English", () => {
+  it("falls back to English for unsupported locales", () => {
     expect(localeFromUrl("http://localhost:3000/api/auth/verify-email?callbackURL=%2Fde%2Fx")).toBe("en");
     expect(localeFromUrl("not a url")).toBe("en");
+  });
+});
+
+describe("localePath", () => {
+  it("leaves default-locale paths unprefixed", () => {
+    expect(localePath("en", "/overview")).toBe("/overview");
+    expect(localePath("en", "/invite/abc")).toBe("/invite/abc");
   });
 });

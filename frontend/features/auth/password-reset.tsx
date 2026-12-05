@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { localePath } from "@/i18n/routing";
 
 import { AuthCard, FormError } from "./auth-card";
 import { useAuthErrorMessage } from "./auth-error";
@@ -21,12 +22,15 @@ export function ForgotPasswordForm() {
   const locale = useLocale();
   const [sent, setSent] = useState(false);
   const schema = z.object({ email: z.email(t("validation.email")) });
-  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { email: "" } });
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "" },
+  });
   const { errors, isSubmitting } = form.formState;
 
   const onSubmit = form.handleSubmit(async ({ email }) => {
     // Always report success so the form does not reveal which accounts exist.
-    await authClient.requestPasswordReset({ email, redirectTo: `/${locale}/reset-password` });
+    await authClient.requestPasswordReset({ email, redirectTo: localePath(locale, "/reset-password") });
     setSent(true);
   });
 
@@ -39,7 +43,12 @@ export function ForgotPasswordForm() {
       ) : (
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <FormField id="email" label={t("auth.signIn.email")} error={errors.email?.message}>
-            <Input type="email" autoComplete="email" {...fieldA11y("email", errors.email?.message)} {...form.register("email")} />
+            <Input
+              type="email"
+              autoComplete="email"
+              {...fieldA11y("email", errors.email?.message)}
+              {...form.register("email")}
+            />
           </FormField>
           <Button type="submit" className="w-full" disabled={isSubmitting}>
             {t("auth.forgotPassword.submit")}
@@ -62,16 +71,23 @@ export function ResetPasswordForm() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const schema = z.object({
-    password: z.string().min(12, t("validation.minLength", { min: 12 })).max(128, t("validation.maxLength", { max: 128 })),
+    password: z
+      .string()
+      .min(12, t("validation.minLength", { min: 12 }))
+      .max(128, t("validation.maxLength", { max: 128 })),
   });
-  const form = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { password: "" } });
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: { password: "" },
+  });
   const { errors, isSubmitting } = form.formState;
 
   const onSubmit = form.handleSubmit(async ({ password }) => {
     if (!token) return;
     setError(null);
     const { error } = await authClient.resetPassword({ newPassword: password, token });
-    if (error) setError(error.code === "INVALID_TOKEN" ? t("auth.resetPassword.invalidLink") : authError(error));
+    if (error)
+      setError(error.code === "INVALID_TOKEN" ? t("auth.resetPassword.invalidLink") : authError(error));
     else setDone(true);
   });
 
@@ -81,7 +97,9 @@ export function ResetPasswordForm() {
         <FormError message={t("auth.resetPassword.invalidLink")} />
       ) : done ? (
         <div className="space-y-4">
-          <p className="text-sm text-muted-foreground" role="status">{t("auth.resetPassword.done")}</p>
+          <p className="text-sm text-muted-foreground" role="status">
+            {t("auth.resetPassword.done")}
+          </p>
           <Button asChild className="w-full">
             <Link href="/sign-in">{t("auth.signIn.submit")}</Link>
           </Button>

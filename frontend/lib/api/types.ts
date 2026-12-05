@@ -1,12 +1,8 @@
+import type { AppLocale } from "@/i18n/routing";
+
 /** Mirrors the FastAPI response schemas (backend/app/schemas). */
 
-export type Role =
-  | "owner"
-  | "admin"
-  | "security_manager"
-  | "department_manager"
-  | "employee"
-  | "auditor";
+export type Role = "owner" | "admin" | "security_manager" | "department_manager" | "employee" | "auditor";
 
 export const ROLES: Role[] = [
   "owner",
@@ -17,7 +13,7 @@ export const ROLES: Role[] = [
   "auditor",
 ];
 
-export type Locale = "en" | "sl";
+export type Locale = AppLocale;
 
 export type Permission =
   | "org:read"

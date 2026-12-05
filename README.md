@@ -1,11 +1,12 @@
 # KonaSight
 
-AI visibility & governance for growing businesses. Product scope and engineering rules live in
+AI visibility & governance for growing businesses, worldwide. Product scope and engineering rules live in
 [CLAUDE.md](CLAUDE.md); architecture in [docs/architecture.md](docs/architecture.md) and the
 [ADRs](docs/adr/).
 
 **Status:** Phase 0 (technical foundation) — authentication, organizations, memberships, RBAC,
-tenant isolation (application + Postgres RLS), i18n (en/sl), design system, tests and CI.
+tenant isolation (application + Postgres RLS), i18n (English, ready for more languages), design
+system, tests and CI.
 
 ## Repository layout
 
@@ -37,7 +38,7 @@ Or run everything in containers: `make up` (after `make setup` has created `.env
 | API docs          | http://localhost:8000/api/docs   |
 | Mailpit (emails)  | http://localhost:8025            |
 
-First run: sign up at `/en/sign-up`, open the verification email in Mailpit, then create your
+First run: sign up at `/sign-up`, open the verification email in Mailpit, then create your
 organization. Invite teammates from **Settings → Users and roles**; their invitation emails also
 land in Mailpit.
 
@@ -50,6 +51,23 @@ make audit   # pip-audit, pnpm audit
 ```
 
 Backend tests use the `konasight_test` database created by the Postgres init script.
+
+## Adding a language
+
+English is the only language at launch ([ADR 0004](docs/adr/0004-global-market.md)). To add one,
+e.g. German (`de`):
+
+1. `frontend/i18n/routing.ts` — add `"de"` to `locales`.
+2. `frontend/messages/de.json` — copy `en.json` and translate. The catalog test fails until
+   every key and placeholder matches English. Add `"de": "Deutsch"` under `locales` in every
+   catalog.
+3. `frontend/lib/server/mailer.ts` — register the catalog for auth emails.
+4. `backend/app/models/enums.py` — add `DE = "de"` to `Locale`.
+5. `backend/app/emails/` — add `invitation.de.txt` for each template.
+
+No database migration is needed: locale columns only check the format. The language
+selectors in onboarding, organization settings and the profile appear automatically once
+there is more than one language. German URLs get a `/de/` prefix; English URLs stay unprefixed.
 
 ## Configuration
 

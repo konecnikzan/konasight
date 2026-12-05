@@ -4,7 +4,7 @@ from sqlalchemy import CheckConstraint, DateTime, Index, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, CreatedAtMixin, UUIDPrimaryKeyMixin
-from app.models.enums import Locale, sql_in
+from app.models.enums import LOCALE_FORMAT_SQL
 
 
 class User(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
@@ -17,7 +17,7 @@ class User(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "users"
     __table_args__ = (
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
-        CheckConstraint(f"locale IS NULL OR locale IN ({sql_in(Locale)})", name="locale"),
+        CheckConstraint(f"locale IS NULL OR locale ~ {LOCALE_FORMAT_SQL}", name="locale"),
     )
 
     auth_user_id: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)

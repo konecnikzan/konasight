@@ -16,9 +16,9 @@ describe("ErrorState", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("You do not have permission to do this.");
   });
 
-  it("falls back to a generic message for unknown errors, in Slovenian", () => {
-    renderWithIntl(<ErrorState error={new Error("boom")} />, "sl");
-    expect(screen.getByRole("alert")).toHaveTextContent("Prišlo je do napake. Poskusite znova.");
+  it("falls back to a generic message for unknown errors", () => {
+    renderWithIntl(<ErrorState error={new Error("boom")} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong. Please try again.");
   });
 
   it("offers a retry action", async () => {

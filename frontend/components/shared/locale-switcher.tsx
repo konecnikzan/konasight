@@ -5,12 +5,13 @@ import { Suspense, useTransition } from "react";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { routing, type AppLocale } from "@/i18n/routing";
+import { hasMultipleLocales, routing, type AppLocale } from "@/i18n/routing";
 
 type Props = { onChange?: (locale: AppLocale) => void };
 
 /** Suspense-wrapped: the current pathname is runtime data on dynamic routes. */
 export function LocaleSwitcher(props: Props) {
+  if (!hasMultipleLocales) return null;
   return (
     <Suspense fallback={<div className="h-8 w-36" aria-hidden />}>
       <LocaleSelect {...props} />

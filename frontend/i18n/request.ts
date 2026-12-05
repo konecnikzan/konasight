@@ -15,7 +15,8 @@ export default getRequestConfig(async ({ locale }) => {
   return {
     locale,
     formats,
-    timeZone: "Europe/Ljubljana",
+    // Server-rendered output uses UTC; the client switches to the viewer's zone (BrowserTimeZone).
+    timeZone: "UTC",
     messages: (await import(`../messages/${locale}.json`)).default,
   };
 });

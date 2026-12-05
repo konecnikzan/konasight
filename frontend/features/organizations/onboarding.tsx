@@ -14,7 +14,7 @@ import { FullPageSpinner } from "@/components/shared/states";
 import { AuthCard, FormError } from "@/features/auth/auth-card";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { useRouter } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { hasMultipleLocales, routing } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 import type { Locale } from "@/lib/api/types";
 
@@ -29,8 +29,12 @@ export function Onboarding() {
   const errorMessage = useErrorMessage();
 
   const schema = z.object({
-    name: z.string().trim().min(2, t("validation.minLength", { min: 2 })).max(200, t("validation.maxLength", { max: 200 })),
-    default_locale: z.enum(["en", "sl"]),
+    name: z
+      .string()
+      .trim()
+      .min(2, t("validation.minLength", { min: 2 }))
+      .max(200, t("validation.maxLength", { max: 200 })),
+    default_locale: z.enum(routing.locales),
   });
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
@@ -65,26 +69,37 @@ export function Onboarding() {
             {...form.register("name")}
           />
         </FormField>
-        <FormField id="default_locale" label={t("onboarding.defaultLocale")} hint={t("onboarding.defaultLocaleHint")}>
-          <Controller
-            control={form.control}
-            name="default_locale"
-            render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="default_locale" className="w-full" aria-describedby="default_locale-hint">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {routing.locales.map((l) => (
-                    <SelectItem key={l} value={l}>
-                      {t(`locales.${l}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </FormField>
+        {/* Shown only when there is a choice of language. */}
+        {hasMultipleLocales ? (
+          <FormField
+            id="default_locale"
+            label={t("onboarding.defaultLocale")}
+            hint={t("onboarding.defaultLocaleHint")}
+          >
+            <Controller
+              control={form.control}
+              name="default_locale"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger
+                    id="default_locale"
+                    className="w-full"
+                    aria-describedby="default_locale-hint"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {routing.locales.map((l) => (
+                      <SelectItem key={l} value={l}>
+                        {t(`locales.${l}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </FormField>
+        ) : null}
         <Button type="submit" className="w-full" disabled={create.isPending}>
           {create.isPending ? t("common.saving") : t("onboarding.submit")}
         </Button>

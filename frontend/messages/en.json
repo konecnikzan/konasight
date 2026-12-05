@@ -72,8 +72,7 @@
     "auditor": "Read-only access for review and audit."
   },
   "locales": {
-    "en": "English",
-    "sl": "Slovenščina"
+    "en": "English"
   },
   "auth": {
     "signIn": {
@@ -144,7 +143,7 @@
     "title": "Create your organization",
     "subtitle": "Your organization is the workspace where your AI inventory, policies and team live.",
     "name": "Organization name",
-    "namePlaceholder": "Acme d.o.o.",
+    "namePlaceholder": "Acme Inc.",
     "defaultLocale": "Default language",
     "defaultLocaleHint": "Used for invitations and generated documents.",
     "submit": "Create organization",

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { FormField, fieldA11y } from "@/components/shared/form-field";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { localePath } from "@/i18n/routing";
 
 import { AuthCard, FormError } from "./auth-card";
 import { safeNext, useAuthErrorMessage } from "./auth-error";
@@ -40,7 +41,7 @@ export function SignInForm({ providers }: { providers: SocialProvider[] }) {
     setError(null);
     const { data, error } = await authClient.signIn.email({
       ...values,
-      callbackURL: `/${locale}${next}`,
+      callbackURL: localePath(locale, next),
     });
     if (error) {
       if (error.code === "EMAIL_NOT_VERIFIED") {
@@ -77,7 +78,7 @@ export function SignInForm({ providers }: { providers: SocialProvider[] }) {
                   type="button"
                   variant="outline"
                   onClick={() =>
-                    void authClient.signIn.social({ provider, callbackURL: `/${locale}${next}` })
+                    void authClient.signIn.social({ provider, callbackURL: localePath(locale, next) })
                   }
                 >
                   {provider === "microsoft" ? t("auth.signIn.withMicrosoft") : t("auth.signIn.withGoogle")}
