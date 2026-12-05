@@ -21,6 +21,13 @@ class AuditAction(StrEnum):
     DEPARTMENT_CREATED = "department.created"
     DEPARTMENT_RENAMED = "department.renamed"
     DEPARTMENT_DELETED = "department.deleted"
+    AI_TOOL_CREATED = "ai_tool.created"
+    AI_TOOL_UPDATED = "ai_tool.updated"
+    AI_TOOL_APPROVAL_CHANGED = "ai_tool.approval_status_changed"
+    AI_TOOL_ARCHIVED = "ai_tool.archived"
+    AI_TOOL_RESTORED = "ai_tool.restored"
+    AI_TOOL_ALIAS_ADDED = "ai_tool.alias_added"
+    AI_TOOL_ALIAS_REMOVED = "ai_tool.alias_removed"
 
 
 def record(

@@ -6,9 +6,18 @@ from app.security.permissions import ROLE_PERMISSIONS, Permission, has_permissio
 EXPECTED: dict[MembershipRole, set[Permission]] = {
     MembershipRole.OWNER: set(Permission),
     MembershipRole.ADMIN: set(Permission),
-    MembershipRole.SECURITY_MANAGER: {Permission.ORG_READ, Permission.MEMBERS_READ},
-    MembershipRole.AUDITOR: {Permission.ORG_READ, Permission.MEMBERS_READ},
-    MembershipRole.DEPARTMENT_MANAGER: {Permission.ORG_READ},
+    MembershipRole.SECURITY_MANAGER: {
+        Permission.ORG_READ,
+        Permission.MEMBERS_READ,
+        Permission.INVENTORY_READ,
+        Permission.INVENTORY_MANAGE,
+    },
+    MembershipRole.AUDITOR: {
+        Permission.ORG_READ,
+        Permission.MEMBERS_READ,
+        Permission.INVENTORY_READ,
+    },
+    MembershipRole.DEPARTMENT_MANAGER: {Permission.ORG_READ, Permission.INVENTORY_READ},
     MembershipRole.EMPLOYEE: {Permission.ORG_READ},
 }
 

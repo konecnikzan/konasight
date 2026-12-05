@@ -1,0 +1,388 @@
+[
+  {
+    "key": "chatgpt",
+    "name": "ChatGPT",
+    "vendor": "OpenAI",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://chatgpt.com",
+    "domains": [
+      "chatgpt.com",
+      "chat.openai.com"
+    ],
+    "aliases": [
+      "Chat GPT"
+    ]
+  },
+  {
+    "key": "claude",
+    "name": "Claude",
+    "vendor": "Anthropic",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://claude.ai",
+    "domains": [
+      "claude.ai"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "google-gemini",
+    "name": "Google Gemini",
+    "vendor": "Google",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://gemini.google.com",
+    "domains": [
+      "gemini.google.com"
+    ],
+    "aliases": [
+      "Gemini",
+      "Bard"
+    ]
+  },
+  {
+    "key": "microsoft-copilot",
+    "name": "Microsoft Copilot",
+    "vendor": "Microsoft",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://copilot.microsoft.com",
+    "domains": [
+      "copilot.microsoft.com"
+    ],
+    "aliases": [
+      "Copilot",
+      "Bing Chat"
+    ]
+  },
+  {
+    "key": "microsoft-365-copilot",
+    "name": "Microsoft 365 Copilot",
+    "vendor": "Microsoft",
+    "category": "saas_ai_feature",
+    "tool_type": "embedded_feature",
+    "website": "https://www.microsoft.com/microsoft-365/copilot",
+    "domains": [],
+    "aliases": [
+      "M365 Copilot"
+    ]
+  },
+  {
+    "key": "github-copilot",
+    "name": "GitHub Copilot",
+    "vendor": "GitHub",
+    "category": "coding_assistant",
+    "tool_type": "standalone",
+    "website": "https://github.com/features/copilot",
+    "domains": [],
+    "aliases": []
+  },
+  {
+    "key": "perplexity",
+    "name": "Perplexity",
+    "vendor": "Perplexity AI",
+    "category": "research",
+    "tool_type": "standalone",
+    "website": "https://www.perplexity.ai",
+    "domains": [
+      "perplexity.ai"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "mistral-le-chat",
+    "name": "Le Chat",
+    "vendor": "Mistral AI",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://chat.mistral.ai",
+    "domains": [
+      "chat.mistral.ai"
+    ],
+    "aliases": [
+      "Mistral Le Chat"
+    ]
+  },
+  {
+    "key": "deepseek",
+    "name": "DeepSeek",
+    "vendor": "DeepSeek",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://chat.deepseek.com",
+    "domains": [
+      "chat.deepseek.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "meta-ai",
+    "name": "Meta AI",
+    "vendor": "Meta",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://www.meta.ai",
+    "domains": [
+      "meta.ai"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "grok",
+    "name": "Grok",
+    "vendor": "xAI",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://grok.com",
+    "domains": [
+      "grok.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "poe",
+    "name": "Poe",
+    "vendor": "Quora",
+    "category": "general_assistant",
+    "tool_type": "standalone",
+    "website": "https://poe.com",
+    "domains": [
+      "poe.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "cursor",
+    "name": "Cursor",
+    "vendor": "Anysphere",
+    "category": "coding_assistant",
+    "tool_type": "standalone",
+    "website": "https://cursor.com",
+    "domains": [
+      "cursor.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "tabnine",
+    "name": "Tabnine",
+    "vendor": "Tabnine",
+    "category": "coding_assistant",
+    "tool_type": "standalone",
+    "website": "https://www.tabnine.com",
+    "domains": [
+      "tabnine.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "lovable",
+    "name": "Lovable",
+    "vendor": "Lovable",
+    "category": "coding_assistant",
+    "tool_type": "standalone",
+    "website": "https://lovable.dev",
+    "domains": [
+      "lovable.dev"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "midjourney",
+    "name": "Midjourney",
+    "vendor": "Midjourney",
+    "category": "image_video_generation",
+    "tool_type": "standalone",
+    "website": "https://www.midjourney.com",
+    "domains": [
+      "midjourney.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "adobe-firefly",
+    "name": "Adobe Firefly",
+    "vendor": "Adobe",
+    "category": "image_video_generation",
+    "tool_type": "standalone",
+    "website": "https://firefly.adobe.com",
+    "domains": [
+      "firefly.adobe.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "runway",
+    "name": "Runway",
+    "vendor": "Runway",
+    "category": "image_video_generation",
+    "tool_type": "standalone",
+    "website": "https://runwayml.com",
+    "domains": [
+      "runwayml.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "synthesia",
+    "name": "Synthesia",
+    "vendor": "Synthesia",
+    "category": "image_video_generation",
+    "tool_type": "standalone",
+    "website": "https://www.synthesia.io",
+    "domains": [
+      "synthesia.io"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "heygen",
+    "name": "HeyGen",
+    "vendor": "HeyGen",
+    "category": "image_video_generation",
+    "tool_type": "standalone",
+    "website": "https://www.heygen.com",
+    "domains": [
+      "heygen.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "elevenlabs",
+    "name": "ElevenLabs",
+    "vendor": "ElevenLabs",
+    "category": "other",
+    "tool_type": "standalone",
+    "website": "https://elevenlabs.io",
+    "domains": [
+      "elevenlabs.io"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "suno",
+    "name": "Suno",
+    "vendor": "Suno",
+    "category": "other",
+    "tool_type": "standalone",
+    "website": "https://suno.com",
+    "domains": [
+      "suno.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "deepl",
+    "name": "DeepL",
+    "vendor": "DeepL SE",
+    "category": "writing_productivity",
+    "tool_type": "standalone",
+    "website": "https://www.deepl.com",
+    "domains": [
+      "deepl.com"
+    ],
+    "aliases": [
+      "DeepL Translator",
+      "DeepL Write"
+    ]
+  },
+  {
+    "key": "jasper",
+    "name": "Jasper",
+    "vendor": "Jasper AI",
+    "category": "writing_productivity",
+    "tool_type": "standalone",
+    "website": "https://www.jasper.ai",
+    "domains": [
+      "jasper.ai"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "gamma",
+    "name": "Gamma",
+    "vendor": "Gamma",
+    "category": "writing_productivity",
+    "tool_type": "standalone",
+    "website": "https://gamma.app",
+    "domains": [
+      "gamma.app"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "notion-ai",
+    "name": "Notion AI",
+    "vendor": "Notion Labs",
+    "category": "saas_ai_feature",
+    "tool_type": "embedded_feature",
+    "website": "https://www.notion.com/product/ai",
+    "domains": [],
+    "aliases": []
+  },
+  {
+    "key": "otter",
+    "name": "Otter.ai",
+    "vendor": "Otter.ai",
+    "category": "transcription",
+    "tool_type": "standalone",
+    "website": "https://otter.ai",
+    "domains": [
+      "otter.ai"
+    ],
+    "aliases": [
+      "Otter"
+    ]
+  },
+  {
+    "key": "fireflies",
+    "name": "Fireflies.ai",
+    "vendor": "Fireflies.ai",
+    "category": "meeting_assistant",
+    "tool_type": "standalone",
+    "website": "https://fireflies.ai",
+    "domains": [
+      "fireflies.ai"
+    ],
+    "aliases": [
+      "Fireflies"
+    ]
+  },
+  {
+    "key": "notebooklm",
+    "name": "NotebookLM",
+    "vendor": "Google",
+    "category": "research",
+    "tool_type": "standalone",
+    "website": "https://notebooklm.google.com",
+    "domains": [
+      "notebooklm.google.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "elicit",
+    "name": "Elicit",
+    "vendor": "Elicit",
+    "category": "research",
+    "tool_type": "standalone",
+    "website": "https://elicit.com",
+    "domains": [
+      "elicit.com"
+    ],
+    "aliases": []
+  },
+  {
+    "key": "consensus",
+    "name": "Consensus",
+    "vendor": "Consensus",
+    "category": "research",
+    "tool_type": "standalone",
+    "website": "https://consensus.app",
+    "domains": [
+      "consensus.app"
+    ],
+    "aliases": []
+  }
+]

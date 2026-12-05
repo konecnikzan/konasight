@@ -7,11 +7,11 @@ Rules:
 
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, ForbiddenError, NotFoundError
-from app.models import Membership
+from app.models import AiTool, Membership
 from app.models.enums import MembershipRole
 from app.schemas.common import PageParams
 from app.security.deps import TenantContext
@@ -119,6 +119,15 @@ def remove_member(db: Session, ctx: TenantContext, membership_id: uuid.UUID) -> 
         target_type="membership",
         target_id=membership.id,
         metadata={"role": membership.role},
+    )
+    # Former members cannot remain internal owners of AI tools.
+    db.execute(
+        update(AiTool)
+        .where(
+            AiTool.organization_id == ctx.organization_id,
+            AiTool.owner_user_id == membership.user_id,
+        )
+        .values(owner_user_id=None)
     )
     db.delete(membership)
     db.commit()
