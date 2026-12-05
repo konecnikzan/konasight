@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Boxes,
   Building2,
   Check,
   ChevronsUpDown,
@@ -34,13 +35,16 @@ import { cn } from "cn";
 
 interface NavItem {
   href: string;
-  label: "overview" | "organization" | "members" | "departments" | "profile";
+  label: "overview" | "inventory" | "organization" | "members" | "departments" | "profile";
   icon: LucideIcon;
   permission?: Permission;
 }
 
 // Only sections that exist. New modules are added here as their phase ships.
 const MAIN: NavItem[] = [{ href: "/overview", label: "overview", icon: LayoutDashboard }];
+const DISCOVERY: NavItem[] = [
+  { href: "/inventory", label: "inventory", icon: Boxes, permission: "inventory:read" },
+];
 const SETTINGS: NavItem[] = [
   { href: "/settings/organization", label: "organization", icon: Building2 },
   { href: "/settings/members", label: "members", icon: Users, permission: "members:read" },
@@ -92,6 +96,12 @@ export function Sidebar() {
       <OrganizationSwitcher />
       <nav aria-label={t("main")} className="flex-1 space-y-5">
         <ul className="space-y-0.5">{MAIN.map(renderItem)}</ul>
+        {DISCOVERY.some((item) => !item.permission || can(item.permission)) ? (
+          <div>
+            <p className="px-2.5 pb-1.5 text-xs font-medium text-muted-foreground">{t("discovery")}</p>
+            <ul className="space-y-0.5">{DISCOVERY.map(renderItem)}</ul>
+          </div>
+        ) : null}
         <div>
           <p className="px-2.5 pb-1.5 text-xs font-medium text-muted-foreground">{t("settings")}</p>
           <ul className="space-y-0.5">{SETTINGS.map(renderItem)}</ul>

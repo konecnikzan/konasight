@@ -13,6 +13,12 @@ export const queryKeys = {
   members: (orgId: string) => ["org", orgId, "members"] as const,
   invitations: (orgId: string) => ["org", orgId, "invitations"] as const,
   departments: (orgId: string) => ["org", orgId, "departments"] as const,
+  aiTools: (orgId: string) => ["org", orgId, "ai-tools"] as const,
+  aiToolList: (orgId: string, params: string) => ["org", orgId, "ai-tools", "list", params] as const,
+  aiTool: (orgId: string, id: string) => ["org", orgId, "ai-tools", "detail", id] as const,
+  observations: (orgId: string, id: string) => ["org", orgId, "ai-tools", "observations", id] as const,
+  summary: (orgId: string) => ["org", orgId, "ai-tools", "summary"] as const,
+  catalog: (orgId: string, q: string) => ["org", orgId, "catalog", q] as const,
 };
 
 export function useMe() {

@@ -4,9 +4,11 @@ AI visibility & governance for growing businesses, worldwide. Product scope and 
 [CLAUDE.md](CLAUDE.md); architecture in [docs/architecture.md](docs/architecture.md) and the
 [ADRs](docs/adr/).
 
-**Status:** Phase 0 (technical foundation) — authentication, organizations, memberships, RBAC,
-tenant isolation (application + Postgres RLS), i18n (English, ready for more languages), design
-system, tests and CI.
+**Status:** Phase 1 (AI inventory) on top of the Phase 0 foundation (authentication,
+organizations, memberships, RBAC, tenant isolation with Postgres RLS, i18n, design system, tests
+and CI). Administrators can record AI tools manually, starting from a built-in catalog; duplicates
+are detected by name and domain; every entry keeps its discovery evidence. No discovery
+integration is connected yet (Microsoft Entra is Phase 2).
 
 ## Repository layout
 

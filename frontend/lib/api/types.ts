@@ -22,7 +22,9 @@ export type Permission =
   | "members:invite"
   | "members:update"
   | "members:remove"
-  | "departments:manage";
+  | "departments:manage"
+  | "inventory:read"
+  | "inventory:manage";
 
 export interface Page<T> {
   items: T[];
@@ -95,4 +97,122 @@ export interface InvitationAccepted {
   organization_id: string;
   organization_name: string;
   role: Role;
+}
+
+// --- AI inventory ----------------------------------------------------------------
+
+export const AI_TOOL_CATEGORIES = [
+  "general_assistant",
+  "coding_assistant",
+  "image_video_generation",
+  "writing_productivity",
+  "research",
+  "meeting_assistant",
+  "transcription",
+  "saas_ai_feature",
+  "automation_platform",
+  "ai_agent",
+  "other",
+] as const;
+export type AiToolCategory = (typeof AI_TOOL_CATEGORIES)[number];
+
+export const AI_TOOL_TYPES = ["standalone", "embedded_feature", "internal", "agent_workflow"] as const;
+export type AiToolType = (typeof AI_TOOL_TYPES)[number];
+
+export const APPROVAL_STATUSES = [
+  "discovered",
+  "needs_review",
+  "approved",
+  "approved_with_restrictions",
+  "restricted",
+  "blocked",
+] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
+
+export type DiscoverySource = "manual";
+export type ObservationType =
+  | "manual_entry"
+  | "application_discovered"
+  | "application_authorized"
+  | "application_assigned"
+  | "activity_observed";
+export type Confidence = "high" | "medium" | "low";
+
+export interface UserRef {
+  id: string;
+  email: string;
+  display_name: string | null;
+}
+
+export interface CatalogEntry {
+  key: string;
+  name: string;
+  vendor: string;
+  category: AiToolCategory;
+  tool_type: AiToolType;
+  website: string;
+  domains: string[];
+}
+
+export interface AiToolListItem {
+  id: string;
+  name: string;
+  vendor: string | null;
+  category: AiToolCategory;
+  tool_type: AiToolType;
+  approval_status: ApprovalStatus;
+  department: DepartmentRef | null;
+  sources: DiscoverySource[];
+  observation_count: number;
+  first_observed_at: string | null;
+  last_observed_at: string | null;
+  archived_at: string | null;
+  created_at: string;
+}
+
+export interface AiToolAlias {
+  id: string;
+  kind: "name" | "domain";
+  value: string;
+  display_value: string;
+  source: "tool" | "catalog" | "manual";
+}
+
+export interface AiTool extends AiToolListItem {
+  description: string | null;
+  website: string | null;
+  catalog_key: string | null;
+  business_purpose: string | null;
+  notes: string | null;
+  owner: UserRef | null;
+  aliases: AiToolAlias[];
+  updated_at: string;
+}
+
+export interface Observation {
+  id: string;
+  source: DiscoverySource;
+  observation_type: ObservationType;
+  confidence: Confidence;
+  observed_at: string;
+  external_id: string | null;
+  subject_user: UserRef | null;
+  recorded_by: UserRef | null;
+  evidence: Record<string, unknown>;
+}
+
+export interface InventorySummary {
+  total: number;
+  by_approval_status: Partial<Record<ApprovalStatus, number>>;
+  by_category: Partial<Record<AiToolCategory, number>>;
+  added_last_30_days: number;
+  recent: AiToolListItem[];
+}
+
+/** Body of a 409 duplicate_tool / possible_duplicate error. */
+export interface DuplicateMatch {
+  id: string;
+  name: string;
+  reason: "name" | "domain" | "similar_name";
+  archived: boolean;
 }

@@ -68,6 +68,16 @@ describe("api client", () => {
     expect((error as ApiError).status).toBe(409);
   });
 
+  it("keeps error details, e.g. the existing tool behind a duplicate", async () => {
+    const matches = [{ id: "t1", name: "ChatGPT", reason: "name", archived: false }];
+    fetchMock.mockResolvedValue(
+      jsonResponse(409, { error: { code: "duplicate_tool", message: "x", details: { matches } } }),
+    );
+    const error = (await api("/ai-tools", { method: "POST", body: {} }).catch((e: unknown) => e)) as ApiError;
+    expect(error.code).toBe("duplicate_tool");
+    expect(error.details).toEqual({ matches });
+  });
+
   it("reports network failures with a dedicated code", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(api("/me")).rejects.toMatchObject({ code: "network" });
