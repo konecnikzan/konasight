@@ -247,7 +247,7 @@ def _require_name_key(name: str) -> str:
     return key
 
 
-def _match_details(matches: list[MatchCandidate]) -> dict[str, Any]:
+def match_details(matches: list[MatchCandidate]) -> dict[str, Any]:
     return {
         "matches": [
             {
@@ -305,6 +305,94 @@ def _initial_aliases(name: str, domain: str | None, entry: CatalogEntry | None) 
     return list(unique.values())
 
 
+def _insert_with_aliases(db: Session, tool: AiTool, aliases: list[_Alias]) -> None:
+    db.add(tool)
+    db.flush()
+    for alias in aliases:
+        db.add(
+            AiToolAlias(
+                organization_id=tool.organization_id,
+                ai_tool_id=tool.id,
+                kind=alias.kind.value,
+                value=alias.value,
+                display_value=alias.display,
+                source=alias.source.value,
+            )
+        )
+
+
+def _discovered_aliases(name: str, entry: CatalogEntry | None) -> list[_Alias]:
+    domain = entry.domains[0] if entry and entry.domains else None
+    return _initial_aliases(name, domain, entry)
+
+
+def discovered_tool_matches(
+    db: Session,
+    organization_id: uuid.UUID,
+    *,
+    name: str,
+    entry: CatalogEntry | None,
+    vendor: str | None,
+) -> list[MatchCandidate]:
+    """Existing tools that a tool created for a discovered application would duplicate."""
+    aliases = _discovered_aliases(name, entry)
+    return find_matches(
+        db,
+        organization_id,
+        name=name,
+        other_names=[a.display for a in aliases if a.kind is AliasKind.NAME],
+        domains=[a.value for a in aliases if a.kind is AliasKind.DOMAIN],
+        vendor=vendor,
+    )
+
+
+def create_discovered_tool(
+    db: Session,
+    organization_id: uuid.UUID,
+    *,
+    name: str,
+    entry: CatalogEntry | None,
+    vendor: str | None,
+    source: DiscoverySource,
+    actor_user_id: uuid.UUID | None,
+    approval_status: ApprovalStatus = ApprovalStatus.DISCOVERED,
+) -> AiTool:
+    """Create a tool for an application found by an integration.
+
+    The caller checks ``discovered_tool_matches`` first (automatic creation never
+    proceeds past any match), commits, and records the evidence.
+    """
+    key = _require_name_key(name)
+    tool = AiTool(
+        organization_id=organization_id,
+        name=name,
+        normalized_name=key,
+        vendor=vendor or (entry.vendor if entry else None),
+        category=entry.category.value if entry else AiToolCategory.OTHER.value,
+        tool_type=entry.tool_type.value if entry else AiToolType.STANDALONE.value,
+        website=entry.website if entry else None,
+        catalog_key=entry.key if entry else None,
+        approval_status=approval_status.value,
+        created_by_user_id=actor_user_id,
+    )
+    _insert_with_aliases(db, tool, _discovered_aliases(name, entry))
+    audit.record(
+        db,
+        organization_id=organization_id,
+        actor_user_id=actor_user_id,
+        action=AuditAction.AI_TOOL_CREATED,
+        target_type="ai_tool",
+        target_id=tool.id,
+        metadata={
+            "name": tool.name,
+            "approval_status": tool.approval_status,
+            "catalog_key": tool.catalog_key,
+            "source": source.value,
+        },
+    )
+    return tool
+
+
 def create_tool(db: Session, ctx: TenantContext, data: AiToolCreate) -> AiTool:
     catalog = get_catalog()
     key = _require_name_key(data.name)
@@ -333,9 +421,9 @@ def create_tool(db: Session, ctx: TenantContext, data: AiToolCreate) -> AiTool:
     )
     exact = [m for m in matches if m.exact]
     if exact:
-        raise ConflictError(code="duplicate_tool", details=_match_details(exact))
+        raise ConflictError(code="duplicate_tool", details=match_details(exact))
     if matches and not data.allow_similar:
-        raise ConflictError(code="possible_duplicate", details=_match_details(matches))
+        raise ConflictError(code="possible_duplicate", details=match_details(matches))
 
     now = datetime.now(UTC)
     tool = AiTool(
@@ -357,19 +445,7 @@ def create_tool(db: Session, ctx: TenantContext, data: AiToolCreate) -> AiTool:
         first_observed_at=now,
         last_observed_at=now,
     )
-    db.add(tool)
-    db.flush()
-    for alias in aliases:
-        db.add(
-            AiToolAlias(
-                organization_id=ctx.organization_id,
-                ai_tool_id=tool.id,
-                kind=alias.kind.value,
-                value=alias.value,
-                display_value=alias.display,
-                source=alias.source.value,
-            )
-        )
+    _insert_with_aliases(db, tool, aliases)
     db.add(
         DiscoveryObservation(
             organization_id=ctx.organization_id,
@@ -452,7 +528,7 @@ def update_tool(db: Session, ctx: TenantContext, tool_id: uuid.UUID, data: AiToo
                 if m.exact
             ]
             if clash:
-                raise ConflictError(code="duplicate_tool", details=_match_details(clash))
+                raise ConflictError(code="duplicate_tool", details=match_details(clash))
             _replace_tool_alias(db, ctx, tool, AliasKind.NAME, key, data.name)
         tool.name, tool.normalized_name = data.name, key
         changed.append("name")
@@ -468,7 +544,7 @@ def update_tool(db: Session, ctx: TenantContext, tool_id: uuid.UUID, data: AiToo
                 if m.exact
             ]
             if clash:
-                raise ConflictError(code="duplicate_tool", details=_match_details(clash))
+                raise ConflictError(code="duplicate_tool", details=match_details(clash))
         _replace_tool_alias(db, ctx, tool, AliasKind.DOMAIN, domain, domain or "")
         tool.website = data.website
         changed.append("website")

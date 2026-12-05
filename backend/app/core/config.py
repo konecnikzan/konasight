@@ -47,6 +47,29 @@ class Settings(BaseSettings):
     smtp_starttls: bool = False
     email_from: str = "KonaSight <no-reply@konasight.local>"
 
+    # Signs short-lived integration connect state (HMAC). Required for integrations.
+    app_secret_key: SecretStr | None = None
+
+    # Background jobs (Celery).
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Microsoft Entra discovery integration: a multi-tenant app registration with the
+    # Microsoft Graph application permission Application.Read.All (see README).
+    entra_client_id: str | None = None
+    entra_client_secret: SecretStr | None = None
+    entra_login_base_url: str = "https://login.microsoftonline.com"
+    entra_graph_base_url: str = "https://graph.microsoft.com/v1.0"
+    integration_sync_interval_hours: int = 6
+    integration_connect_ttl_minutes: int = 15
+
+    @property
+    def entra_configured(self) -> bool:
+        return bool(self.entra_client_id and self.entra_client_secret and self.app_secret_key)
+
+    @property
+    def entra_redirect_uri(self) -> str:
+        return f"{self.app_base_url}/integrations/microsoft-entra/callback"
+
     @property
     def is_production(self) -> bool:
         return self.environment is Environment.PRODUCTION

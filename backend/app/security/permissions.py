@@ -19,16 +19,26 @@ class Permission(StrEnum):
     DEPARTMENTS_MANAGE = "departments:manage"
     INVENTORY_READ = "inventory:read"
     INVENTORY_MANAGE = "inventory:manage"
+    INTEGRATIONS_READ = "integrations:read"
+    INTEGRATIONS_MANAGE = "integrations:manage"
 
 
 _ALL = frozenset(Permission)
-_READ_ONLY = frozenset({Permission.ORG_READ, Permission.MEMBERS_READ, Permission.INVENTORY_READ})
+_READ_ONLY = frozenset(
+    {
+        Permission.ORG_READ,
+        Permission.MEMBERS_READ,
+        Permission.INVENTORY_READ,
+        Permission.INTEGRATIONS_READ,
+    }
+)
 
 ROLE_PERMISSIONS: dict[MembershipRole, frozenset[Permission]] = {
     MembershipRole.OWNER: _ALL,
     MembershipRole.ADMIN: _ALL,
-    # Security managers review and maintain the AI inventory, but not the organization.
-    MembershipRole.SECURITY_MANAGER: _READ_ONLY | {Permission.INVENTORY_MANAGE},
+    # Security managers run discovery and maintain the AI inventory, but not the organization.
+    MembershipRole.SECURITY_MANAGER: _READ_ONLY
+    | {Permission.INVENTORY_MANAGE, Permission.INTEGRATIONS_MANAGE},
     MembershipRole.AUDITOR: _READ_ONLY,
     MembershipRole.DEPARTMENT_MANAGER: frozenset({Permission.ORG_READ, Permission.INVENTORY_READ}),
     MembershipRole.EMPLOYEE: frozenset({Permission.ORG_READ}),

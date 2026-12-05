@@ -13,7 +13,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import AiToolCategory, AiToolType
-from app.services.normalization import name_key, normalize_domain
+from app.services.normalization import name_key, normalize_domain, parent_domains
 
 CATALOG_VERSION = "2026-12-05"
 
@@ -61,6 +61,16 @@ class Catalog:
         if entry:
             return entry
         return next((self._by_domain[d] for d in domains if d in self._by_domain), None)
+
+    def match_name(self, name: str) -> CatalogEntry | None:
+        return self._by_name.get(name_key(name))
+
+    def match_host(self, host: str) -> CatalogEntry | None:
+        """The entry owning ``host`` or one of its parent domains (``api.x.com`` -> ``x.com``)."""
+        for domain in parent_domains(host):
+            if domain in self._by_domain:
+                return self._by_domain[domain]
+        return None
 
     def search(self, query: str, limit: int) -> list[CatalogEntry]:
         key = name_key(query)

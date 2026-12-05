@@ -12,7 +12,7 @@ import os
 import re
 import uuid
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -257,3 +257,105 @@ def new_identity(label: str = "user", *, verified: bool = True) -> Identity:
         name=label.title(),
         email_verified=verified,
     )
+
+
+# --- Discovery integrations ------------------------------------------------------------
+
+ENTRA_TENANT = "aaaaaaaa-0000-4000-8000-000000000001"
+
+
+@dataclass
+class FakeEntra:
+    """Stands in for Microsoft Entra: the connect flow's sign-in and the Graph reads."""
+
+    tenant_id: str = ENTRA_TENANT
+    sign_in_error: str | None = None
+    validate_error: Any = None
+    list_error: Any = None
+    apps: list[Any] = field(default_factory=list)
+    signals: dict[str, Any] = field(default_factory=dict)
+    enqueued: list[tuple[uuid.UUID, uuid.UUID]] = field(default_factory=list)
+
+    # DiscoveryClient
+    def validate_connection(self) -> None:
+        if self.validate_error:
+            raise self.validate_error
+
+    def list_applications(self) -> list[Any]:
+        if self.list_error:
+            raise self.list_error
+        return list(self.apps)
+
+    def get_signals(self, application: Any) -> Any:
+        from app.integrations.base import ApplicationSignals
+
+        return self.signals.get(application.external_id, ApplicationSignals())
+
+
+@pytest.fixture
+def entra(monkeypatch: pytest.MonkeyPatch, client: TestClient) -> Iterator[FakeEntra]:
+    from app.integrations.base import IntegrationError
+    from app.integrations.microsoft_entra import oauth
+    from app.services import integrations
+    from app.workers import dispatch
+
+    fake = FakeEntra()
+    monkeypatch.setenv("ENTRA_CLIENT_ID", "test-client-id")
+    monkeypatch.setenv("ENTRA_CLIENT_SECRET", "test-client-secret")
+    monkeypatch.setenv("APP_SECRET_KEY", "test-secret-key-" + "x" * 32)
+    get_settings.cache_clear()
+
+    def verify_administrator(*_: Any, **kwargs: Any) -> oauth.VerifiedAdministrator:
+        assert kwargs["code_verifier"]
+        assert kwargs["nonce"]
+        if fake.sign_in_error:
+            raise IntegrationError(fake.sign_in_error)
+        return oauth.VerifiedAdministrator(tenant_id=fake.tenant_id, object_id="admin")
+
+    monkeypatch.setattr(oauth, "verify_administrator", verify_administrator)
+    monkeypatch.setattr(integrations, "make_client", lambda tenant_id: fake)
+    monkeypatch.setattr(dispatch, "enqueue_sync", lambda org, run: fake.enqueued.append((org, run)))
+    yield fake
+    get_settings.cache_clear()
+
+
+def connect_entra(
+    api: Api, identity: Identity, org_id: uuid.UUID, fake: FakeEntra
+) -> dict[str, Any]:
+    """Run the whole connect flow through the API; returns the connected integration."""
+    import httpx2
+
+    h = api.headers(identity, org_id)
+    start = api.client.post("/api/v1/integrations/microsoft-entra/connect", headers=h)
+    assert start.status_code == 200, start.text
+    state = httpx2.URL(start.json()["url"]).params["state"]
+    sign_in = api.client.post(
+        "/api/v1/integrations/microsoft-entra/callback",
+        json={"state": state, "code": "auth-code"},
+        headers=h,
+    )
+    assert sign_in.status_code == 200, sign_in.text
+    consent_url = httpx2.URL(sign_in.json()["next_url"])
+    consent = api.client.post(
+        "/api/v1/integrations/microsoft-entra/callback",
+        json={
+            "state": consent_url.params["state"],
+            "tenant": fake.tenant_id,
+            "admin_consent": "True",
+        },
+        headers=h,
+    )
+    assert consent.status_code == 200, consent.text
+    integration: dict[str, Any] = consent.json()["integration"]
+    return integration
+
+
+def run_pending_syncs(fake: FakeEntra) -> list[Any]:
+    """Execute every enqueued sync with the fake client, as the worker would."""
+    from app.services import discovery_sync
+
+    outcomes = []
+    while fake.enqueued:
+        org_id, run_id = fake.enqueued.pop(0)
+        outcomes.append(discovery_sync.run_sync(org_id, run_id, make_client=lambda _: fake))
+    return outcomes

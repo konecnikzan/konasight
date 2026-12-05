@@ -65,6 +65,16 @@ def normalize_domain(value: str) -> str | None:
     return host
 
 
+def parent_domains(host: str) -> list[str]:
+    """``a.b.example.com`` -> [``a.b.example.com``, ``b.example.com``, ``example.com``].
+
+    Stops at two labels, so a bare suffix such as ``co.uk`` can still appear for
+    three-label hosts; callers compare against known domains only, never suffixes.
+    """
+    labels = host.split(".")
+    return [".".join(labels[i:]) for i in range(len(labels) - 1)]
+
+
 def names_similar(a: str, b: str) -> bool:
     """Whether two name keys are close enough to ask a human (never to auto-merge)."""
     if not a or not b or a == b:

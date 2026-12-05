@@ -28,6 +28,11 @@ class AuditAction(StrEnum):
     AI_TOOL_RESTORED = "ai_tool.restored"
     AI_TOOL_ALIAS_ADDED = "ai_tool.alias_added"
     AI_TOOL_ALIAS_REMOVED = "ai_tool.alias_removed"
+    INTEGRATION_CONNECTED = "integration.connected"
+    INTEGRATION_DISCONNECTED = "integration.disconnected"
+    DISCOVERED_APP_LINKED = "discovered_app.linked"
+    DISCOVERED_APP_IGNORED = "discovered_app.ignored"
+    DISCOVERED_APP_REOPENED = "discovered_app.reopened"
 
 
 def record(
