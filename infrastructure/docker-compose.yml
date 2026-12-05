@@ -1,0 +1,74 @@
+# Local development stack.
+#   make infra  -> postgres + mailpit only (run backend/frontend on the host)
+#   make up     -> full stack in containers
+name: konasight
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: postgres
+      KONASIGHT_MIGRATOR_PASSWORD: ${KONASIGHT_MIGRATOR_PASSWORD:?set in .env}
+      KONASIGHT_APP_PASSWORD: ${KONASIGHT_APP_PASSWORD:?set in .env}
+      KONASIGHT_AUTH_PASSWORD: ${KONASIGHT_AUTH_PASSWORD:?set in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d konasight"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+  backend:
+    profiles: ["app"]
+    build:
+      context: ../backend
+      target: dev
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://konasight_app:${KONASIGHT_APP_PASSWORD}@postgres:5432/konasight
+      MIGRATION_DATABASE_URL: postgresql+psycopg://konasight_migrator:${KONASIGHT_MIGRATOR_PASSWORD}@postgres:5432/konasight
+      AUTH_JWKS_URL: http://frontend:3000/api/auth/jwks
+      SMTP_HOST: mailpit
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../backend/app:/app/app
+      - ../backend/alembic:/app/alembic
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ../frontend
+      target: dev
+    env_file: ../.env
+    environment:
+      AUTH_DATABASE_URL: postgresql://konasight_auth:${KONASIGHT_AUTH_PASSWORD}@postgres:5432/konasight
+      BACKEND_INTERNAL_URL: http://backend:8000
+      SMTP_HOST: mailpit
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

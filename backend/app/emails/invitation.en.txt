@@ -1,0 +1,12 @@
+You have been invited to $organization_name on KonaSight
+
+Hello,
+
+$inviter_name has invited you to join $organization_name on KonaSight, the AI visibility and governance platform.
+
+Accept the invitation:
+$accept_url
+
+The invitation expires on $expires_at (UTC). It can only be accepted with this email address.
+
+If you were not expecting this invitation, you can ignore this email.

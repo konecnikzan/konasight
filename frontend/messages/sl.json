@@ -1,0 +1,290 @@
+{
+  "common": {
+    "appName": "KonaSight",
+    "tagline": "Preglednost in upravljanje umetne inteligence",
+    "loading": "Nalaganje …",
+    "save": "Shrani spremembe",
+    "saving": "Shranjevanje …",
+    "saved": "Spremembe so shranjene",
+    "cancel": "Prekliči",
+    "create": "Ustvari",
+    "delete": "Izbriši",
+    "remove": "Odstrani",
+    "rename": "Preimenuj",
+    "retry": "Poskusi znova",
+    "continue": "Nadaljuj",
+    "back": "Nazaj",
+    "actions": "Dejanja",
+    "optional": "Neobvezno",
+    "you": "Vi",
+    "none": "Brez"
+  },
+  "validation": {
+    "required": "To polje je obvezno.",
+    "email": "Vnesite veljaven e-poštni naslov.",
+    "minLength": "Vnesite vsaj {min} znakov.",
+    "maxLength": "Vnesete lahko največ {max} znakov.",
+    "code": "Vnesite 6-mestno kodo."
+  },
+  "errors": {
+    "generic": "Prišlo je do napake. Poskusite znova.",
+    "network": "Strežnik ni dosegljiv. Preverite povezavo in poskusite znova.",
+    "loadFailed": "Vsebine ni bilo mogoče naložiti.",
+    "unauthorized": "Vaša seja je potekla. Znova se prijavite.",
+    "token_expired": "Vaša seja je potekla. Znova se prijavite.",
+    "invalid_token": "Vaša seja ni veljavna. Znova se prijavite.",
+    "forbidden": "Za to dejanje nimate dovoljenja.",
+    "not_found": "Zahtevanega elementa ni mogoče najti.",
+    "validation_error": "Nekateri podatki niso veljavni.",
+    "organization_required": "Najprej izberite organizacijo.",
+    "organization_not_found": "Ta organizacija ne obstaja ali niste njen član.",
+    "owner_required": "Spremembe, povezane z vlogo lastnika, lahko izvede le lastnik.",
+    "last_owner": "Organizacija mora imeti vsaj enega lastnika.",
+    "already_member": "Ta oseba je že članica organizacije.",
+    "invitation_pending": "Povabilo za ta e-poštni naslov že čaka na sprejem.",
+    "invitation_not_found": "Ta povezava do povabila ni veljavna.",
+    "invitation_unavailable": "To povabilo je že bilo uporabljeno ali preklicano.",
+    "invitation_expired": "To povabilo je poteklo. Prosite skrbnika, da vam pošlje novo.",
+    "invitation_email_mismatch": "Povabilo je bilo poslano na drug e-poštni naslov. Prijavite se s povabljenim naslovom.",
+    "email_not_verified": "Pred sprejemom povabila potrdite svoj e-poštni naslov.",
+    "department_not_found": "Oddelek ne obstaja več.",
+    "department_name_taken": "Oddelek s tem imenom že obstaja.",
+    "member_not_found": "Ta član ne obstaja več.",
+    "user_email_conflict": "Ta e-poštni naslov je povezan z drugim računom. Obrnite se na podporo.",
+    "auth_unavailable": "Prijava trenutno ni na voljo. Poskusite znova čez nekaj trenutkov.",
+    "service_unavailable": "Storitev trenutno ni na voljo.",
+    "internal_error": "Prišlo je do nepričakovane napake. Poskusite znova."
+  },
+  "roles": {
+    "owner": "Lastnik",
+    "admin": "Skrbnik",
+    "security_manager": "Vodja varnosti",
+    "department_manager": "Vodja oddelka",
+    "employee": "Zaposleni",
+    "auditor": "Revizor (samo branje)"
+  },
+  "roleDescriptions": {
+    "owner": "Polni dostop, vključno z upravljanjem lastnikov.",
+    "admin": "Upravlja organizacijo, člane in oddelke.",
+    "security_manager": "Pregleduje uporabo in tveganja UI. Bralni dostop do članov.",
+    "department_manager": "Pregleduje uporabo v svojem oddelku.",
+    "employee": "Upošteva pravila uporabe UI in lahko zaprosi za dostop.",
+    "auditor": "Bralni dostop za pregled in revizijo."
+  },
+  "locales": {
+    "en": "English",
+    "sl": "Slovenščina"
+  },
+  "auth": {
+    "signIn": {
+      "title": "Prijava v KonaSight",
+      "subtitle": "Dobrodošli nazaj. Za nadaljevanje vnesite svoje podatke.",
+      "email": "Službeni e-poštni naslov",
+      "password": "Geslo",
+      "submit": "Prijava",
+      "forgot": "Ste pozabili geslo?",
+      "noAccount": "Ste novi v KonaSight?",
+      "signUpLink": "Ustvarite račun",
+      "or": "ali",
+      "withMicrosoft": "Nadaljuj z Microsoftom",
+      "withGoogle": "Nadaljuj z Googlom"
+    },
+    "signUp": {
+      "title": "Ustvarite račun",
+      "subtitle": "Začnite razumeti, kako se v vaši organizaciji uporablja umetna inteligenca.",
+      "name": "Ime in priimek",
+      "email": "Službeni e-poštni naslov",
+      "password": "Geslo",
+      "passwordHint": "Vsaj 12 znakov.",
+      "submit": "Ustvari račun",
+      "haveAccount": "Že imate račun?",
+      "signInLink": "Prijava"
+    },
+    "verifyEmail": {
+      "title": "Preverite e-pošto",
+      "body": "Na naslov {email} smo poslali povezavo za potrditev. Odprite jo, da aktivirate račun.",
+      "bodyNoEmail": "Poslali smo vam povezavo za potrditev. Odprite jo, da aktivirate račun.",
+      "resend": "Pošlji znova",
+      "resent": "Potrditveno sporočilo je poslano.",
+      "backToSignIn": "Nazaj na prijavo"
+    },
+    "forgotPassword": {
+      "title": "Ponastavitev gesla",
+      "subtitle": "Vnesite e-poštni naslov in poslali vam bomo povezavo za ponastavitev.",
+      "submit": "Pošlji povezavo",
+      "sent": "Če račun s tem naslovom obstaja, smo nanj poslali povezavo za ponastavitev."
+    },
+    "resetPassword": {
+      "title": "Izberite novo geslo",
+      "password": "Novo geslo",
+      "submit": "Posodobi geslo",
+      "done": "Geslo je posodobljeno. Zdaj se lahko prijavite.",
+      "invalidLink": "Povezava za ponastavitev ni veljavna ali je potekla."
+    },
+    "twoFactor": {
+      "title": "Dvostopenjsko preverjanje",
+      "subtitle": "Vnesite 6-mestno kodo iz aplikacije za preverjanje pristnosti.",
+      "code": "Koda za preverjanje",
+      "trustDevice": "Zaupaj tej napravi 30 dni",
+      "submit": "Preveri",
+      "useBackupCode": "Uporabi rezervno kodo",
+      "useAuthenticator": "Uporabi aplikacijo za preverjanje",
+      "backupCode": "Rezervna koda"
+    },
+    "errors": {
+      "invalidCredentials": "Napačen e-poštni naslov ali geslo.",
+      "emailNotVerified": "Najprej potrdite e-poštni naslov. Poslali smo vam novo povezavo.",
+      "userExists": "Račun s tem e-poštnim naslovom že obstaja.",
+      "invalidCode": "Koda ni pravilna ali je potekla.",
+      "tooManyRequests": "Preveč poskusov. Počakajte trenutek in poskusite znova.",
+      "generic": "Preverjanje pristnosti ni uspelo. Poskusite znova."
+    }
+  },
+  "onboarding": {
+    "title": "Ustvarite organizacijo",
+    "subtitle": "Organizacija je delovni prostor za vaš popis orodij UI, pravila in ekipo.",
+    "name": "Ime organizacije",
+    "namePlaceholder": "Podjetje d.o.o.",
+    "defaultLocale": "Privzeti jezik",
+    "defaultLocaleHint": "Uporablja se za povabila in ustvarjene dokumente.",
+    "submit": "Ustvari organizacijo",
+    "invitedHint": "Ste prejeli povabilo? Odprite povezavo v e-poštnem povabilu, da se pridružite obstoječi organizaciji."
+  },
+  "invite": {
+    "title": "Pridružite se organizaciji",
+    "accepting": "Sprejemanje povabila …",
+    "accepted": "Pridružili ste se organizaciji {organization} z vlogo {role}.",
+    "goToOrganization": "Odpri organizacijo",
+    "signInToAccept": "Za sprejem povabila se prijavite ali ustvarite račun s povabljenim e-poštnim naslovom.",
+    "signIn": "Prijava",
+    "signUp": "Ustvarite račun"
+  },
+  "nav": {
+    "main": "Glavna navigacija",
+    "overview": "Pregled",
+    "settings": "Nastavitve",
+    "organization": "Organizacija",
+    "members": "Uporabniki in vloge",
+    "departments": "Oddelki",
+    "profile": "Vaš profil",
+    "signOut": "Odjava",
+    "switchOrganization": "Zamenjaj organizacijo",
+    "createOrganization": "Ustvari organizacijo",
+    "language": "Jezik",
+    "account": "Meni računa"
+  },
+  "overview": {
+    "title": "Pregled",
+    "subtitle": "Stanje uporabe in upravljanja umetne inteligence v organizaciji {organization}",
+    "inventoryEmptyTitle": "V popisu še ni orodij UI",
+    "inventoryEmptyBody": "Ko bodo viri odkrivanja povezani ali orodja dodana, bo ta pregled prikazal, katera orodja UI so v uporabi, njihov status odobritve in tveganje.",
+    "setupTitle": "Nastavite delovni prostor",
+    "setupInviteTitle": "Povabite ekipo",
+    "setupInviteBody": "Dodajte skrbnike in vodje varnosti, ki bodo pregledovali orodja UI.",
+    "setupDepartmentsTitle": "Dodajte oddelke",
+    "setupDepartmentsBody": "Z oddelki vidite uporabo UI po ekipah.",
+    "setupSecurityTitle": "Zaščitite svoj račun",
+    "setupSecurityBody": "Vklopite dvostopenjsko preverjanje za svoj račun.",
+    "open": "Odpri"
+  },
+  "settings": {
+    "title": "Nastavitve",
+    "organization": {
+      "title": "Organizacija",
+      "description": "Splošni podatki o vaši organizaciji.",
+      "name": "Ime organizacije",
+      "slug": "Identifikator",
+      "defaultLocale": "Privzeti jezik",
+      "defaultLocaleHint": "Uporablja se za povabila in ustvarjene dokumente.",
+      "readOnly": "Te nastavitve lahko spreminjajo le lastniki in skrbniki."
+    },
+    "members": {
+      "title": "Uporabniki in vloge",
+      "description": "Upravljajte, kdo ima dostop do organizacije {organization} in kaj lahko počne.",
+      "invite": "Povabi člana",
+      "inviteTitle": "Povabi člana",
+      "inviteDescription": "Prejel bo e-poštno sporočilo s povezavo za pridružitev. Povezava poteče po 7 dneh.",
+      "email": "E-poštni naslov",
+      "role": "Vloga",
+      "department": "Oddelek",
+      "noDepartment": "Brez oddelka",
+      "sendInvite": "Pošlji povabilo",
+      "invited": "Povabilo je poslano na {email}.",
+      "inviteEmailFailed": "Povabilo je ustvarjeno, vendar e-poštnega sporočila ni bilo mogoče poslati. Prekličite ga in poskusite znova pozneje.",
+      "columnMember": "Član",
+      "columnRole": "Vloga",
+      "columnDepartment": "Oddelek",
+      "columnJoined": "Pridružen",
+      "columnExpires": "Poteče",
+      "pendingTitle": "Odprta povabila",
+      "pendingEmpty": "Ni odprtih povabil.",
+      "expired": "Poteklo",
+      "revoke": "Prekliči",
+      "revokeTitle": "Preklic povabila?",
+      "revokeBody": "Povezava v povabilu, poslanem na {email}, ne bo več delovala.",
+      "revoked": "Povabilo je preklicano.",
+      "removeTitle": "Odstranitev člana?",
+      "removeBody": "{name} bo takoj izgubil dostop do organizacije {organization}.",
+      "removed": "Član je odstranjen.",
+      "roleUpdated": "Vloga je posodobljena.",
+      "departmentUpdated": "Oddelek je posodobljen.",
+      "count": "{count, plural, one {# član} two {# člana} few {# člani} other {# članov}}"
+    },
+    "departments": {
+      "title": "Oddelki",
+      "description": "Člane razvrstite po oddelkih, da boste razumeli uporabo UI po ekipah.",
+      "add": "Dodaj oddelek",
+      "name": "Ime oddelka",
+      "namePlaceholder": "npr. Finance",
+      "empty": "Ni še oddelkov",
+      "emptyBody": "Dodajte oddelke, kot so Finance, Prodaja ali Razvoj.",
+      "members": "{count, plural, one {# član} two {# člana} few {# člani} other {# članov}}",
+      "renameTitle": "Preimenuj oddelek",
+      "deleteTitle": "Izbris oddelka?",
+      "deleteBody": "Oddelek {name} bo izbrisan. Njegovi člani ostanejo v organizaciji brez oddelka.",
+      "created": "Oddelek je dodan.",
+      "renamed": "Oddelek je preimenovan.",
+      "deleted": "Oddelek je izbrisan.",
+      "columnMembers": "Člani"
+    },
+    "profile": {
+      "title": "Vaš profil",
+      "description": "Vaši osebni podatki in varnost prijave.",
+      "name": "Prikazno ime",
+      "email": "E-pošta",
+      "language": "Jezik",
+      "languageHint": "Jezik vmesnika KonaSight.",
+      "security": "Varnost",
+      "twoFactorTitle": "Dvostopenjsko preverjanje",
+      "twoFactorDescription": "Ob prijavi zahtevaj kodo iz aplikacije za preverjanje pristnosti.",
+      "twoFactorOn": "Vklopljeno",
+      "twoFactorOff": "Ni vklopljeno",
+      "enable": "Vklopi",
+      "disable": "Izklopi",
+      "confirmPassword": "Potrdite geslo",
+      "scanQr": "To kodo QR skenirajte z aplikacijo za preverjanje pristnosti in vnesite 6-mestno kodo, ki jo prikaže.",
+      "verify": "Preveri in vklopi",
+      "backupCodes": "Rezervne kode",
+      "backupCodesHint": "Kode shranite na varno mesto. Vsako lahko uporabite enkrat, če izgubite dostop do aplikacije.",
+      "done": "Končano",
+      "twoFactorEnabled": "Dvostopenjsko preverjanje je vklopljeno.",
+      "twoFactorDisabled": "Dvostopenjsko preverjanje je izklopljeno."
+    }
+  },
+  "notFound": {
+    "title": "Strani ni mogoče najti",
+    "body": "Stran, ki jo iščete, ne obstaja.",
+    "home": "Na pregled"
+  },
+  "emails": {
+    "verifyEmail": {
+      "subject": "Potrdite e-poštni naslov za KonaSight",
+      "body": "Dobrodošli v KonaSight. Svoj e-poštni naslov potrdite tako, da odprete to povezavo:"
+    },
+    "resetPassword": {
+      "subject": "Ponastavitev gesla za KonaSight",
+      "body": "Prejeli smo zahtevo za ponastavitev gesla. Odprite to povezavo in izberite novo geslo:"
+    },
+    "footer": "Če tega niste zahtevali, lahko to sporočilo prezrete."
+  }
+}

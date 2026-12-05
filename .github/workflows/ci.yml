@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres-ci
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPASSWORD: postgres-ci
+      POSTGRES_USER: postgres
+      KONASIGHT_MIGRATOR_PASSWORD: migrator-ci
+      KONASIGHT_APP_PASSWORD: app-ci
+      KONASIGHT_AUTH_PASSWORD: auth-ci
+      TEST_DATABASE_URL: postgresql+psycopg://konasight_app:app-ci@localhost:5432/konasight_test
+      TEST_MIGRATION_DATABASE_URL: postgresql+psycopg://konasight_migrator:migrator-ci@localhost:5432/konasight_test
+      # Settings required at import time; tests override the values they use.
+      DATABASE_URL: postgresql+psycopg://konasight_app:app-ci@localhost:5432/konasight_test
+      AUTH_JWKS_URL: http://localhost:3000/api/auth/jwks
+      AUTH_JWT_ISSUER: http://localhost:3000
+      AUTH_JWT_AUDIENCE: http://localhost:3000
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - name: Create roles and databases (same script as docker compose)
+        run: |
+          sudo apt-get install -y --no-install-recommends postgresql-client >/dev/null
+          bash ../infrastructure/postgres/init/01-roles-and-databases.sh
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy app
+      - name: Tests (incl. migrations, authorization, tenant isolation, RLS)
+        run: uv run pytest
+      - name: Dependency audit
+        run: uv run pip-audit
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Production build (no runtime secrets required)
+        run: pnpm build
+      - name: Dependency audit
+        run: pnpm audit --prod --audit-level high
