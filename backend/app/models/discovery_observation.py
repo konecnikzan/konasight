@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -24,6 +24,14 @@ class DiscoveryObservation(UUIDPrimaryKeyMixin, TenantMixin, CreatedAtMixin, Bas
             f"observation_type IN ({sql_in(ObservationType)})", name="observation_type"
         ),
         CheckConstraint(f"confidence IN ({sql_in(Confidence)})", name="confidence"),
+        # Integrations record the same evidence once; repeated syncs are no-ops.
+        Index(
+            "uq_discovery_observations_fingerprint",
+            "organization_id",
+            "fingerprint",
+            unique=True,
+            postgresql_where=text("fingerprint IS NOT NULL"),
+        ),
         Index(
             "ix_discovery_observations_org_tool_observed",
             "organization_id",
@@ -47,6 +55,8 @@ class DiscoveryObservation(UUIDPrimaryKeyMixin, TenantMixin, CreatedAtMixin, Bas
     )
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     confidence: Mapped[str] = mapped_column(String(16), nullable=False)
+    # sha256 of the evidence identity, for integration-recorded observations.
+    fingerprint: Mapped[str | None] = mapped_column(String(64))
     # Source-specific evidence. Never credentials, tokens or prompt content.
     evidence: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
 

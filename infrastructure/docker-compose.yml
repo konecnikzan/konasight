@@ -24,6 +24,17 @@ services:
       timeout: 3s
       retries: 20
 
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   mailpit:
     image: axllent/mailpit:latest
     ports:
@@ -41,6 +52,7 @@ services:
       MIGRATION_DATABASE_URL: postgresql+psycopg://konasight_migrator:${KONASIGHT_MIGRATOR_PASSWORD}@postgres:5432/konasight
       AUTH_JWKS_URL: http://frontend:3000/api/auth/jwks
       SMTP_HOST: mailpit
+      REDIS_URL: redis://redis:6379/0
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -48,6 +60,26 @@ services:
       - ../backend/alembic:/app/alembic
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    profiles: ["app"]
+    build:
+      context: ../backend
+      target: dev
+    command: ["uv", "run", "celery", "-A", "app.workers.celery_app", "worker", "--beat", "--loglevel=INFO", "--concurrency=2"]
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://konasight_app:${KONASIGHT_APP_PASSWORD}@postgres:5432/konasight
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ../backend/app:/app/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   frontend:

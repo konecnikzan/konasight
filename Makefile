@@ -18,11 +18,12 @@ env: ## Create .env from .env.example with a fresh auth secret (never overwrites
 	@if [ ! -f .env ]; then \
 		cp .env.example .env; \
 		SECRET="$$(openssl rand -base64 32)" perl -pi -e 's|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$$ENV{SECRET}|' .env; \
+		SECRET="$$(openssl rand -base64 32)" perl -pi -e 's|^APP_SECRET_KEY=.*|APP_SECRET_KEY=$$ENV{SECRET}|' .env; \
 		echo "Created .env"; \
 	fi
 
-infra: ## Start Postgres and Mailpit
-	$(COMPOSE) up -d --wait postgres mailpit
+infra: ## Start Postgres, Redis and Mailpit
+	$(COMPOSE) up -d --wait postgres redis mailpit
 
 up: ## Run the full stack in containers
 	$(COMPOSE) --profile app up --build
@@ -36,6 +37,9 @@ migrate: ## Apply Better Auth (auth schema) and Alembic (public schema) migratio
 
 dev-backend: ## Run FastAPI with reload on :8000
 	cd backend && uv run uvicorn app.main:app --reload --port 8000
+
+dev-worker: ## Run the Celery worker with its scheduler (integration syncs)
+	cd backend && uv run celery -A app.workers.celery_app worker --beat --loglevel=INFO --concurrency=2
 
 dev-frontend: ## Run Next.js on :3000
 	cd frontend && $(LOAD_ENV) && pnpm dev

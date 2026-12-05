@@ -77,6 +77,7 @@ class AliasSource(StrEnum):
 
 class DiscoverySource(StrEnum):
     MANUAL = "manual"
+    MICROSOFT_ENTRA = "microsoft_entra"
 
 
 class ObservationType(StrEnum):
@@ -96,3 +97,55 @@ class Confidence(StrEnum):
     HIGH = "high"
     MEDIUM = "medium"
     LOW = "low"
+
+
+class IntegrationProvider(StrEnum):
+    MICROSOFT_ENTRA = "microsoft_entra"
+
+
+class IntegrationStatus(StrEnum):
+    PENDING = "pending"  # connect flow started, not finished
+    CONNECTED = "connected"
+    ERROR = "error"  # connected, but the last sync failed in a way that needs attention
+    DISCONNECTED = "disconnected"
+
+
+class ConnectStep(StrEnum):
+    """Where a pending connect flow is (see services/integrations.py)."""
+
+    SIGN_IN = "sign_in"
+    CONSENT = "consent"
+
+
+class SyncTrigger(StrEnum):
+    INITIAL = "initial"
+    MANUAL = "manual"
+    SCHEDULED = "scheduled"
+
+
+class SyncStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class DiscoveredAppStatus(StrEnum):
+    """How an application found by an integration relates to the inventory."""
+
+    MATCHED = "matched"  # linked automatically by an exact name/domain/catalog match
+    LINKED = "linked"  # linked by an administrator
+    PENDING_REVIEW = "pending_review"  # possibly AI, needs a decision
+    IGNORED = "ignored"  # an administrator decided it is not an AI tool to track
+
+
+class DiscoveredAppReason(StrEnum):
+    """Why an application was considered AI-related."""
+
+    TOOL_DOMAIN = "tool_domain"
+    TOOL_NAME = "tool_name"
+    CATALOG_DOMAIN = "catalog_domain"
+    CATALOG_NAME = "catalog_name"
+    SIMILAR_NAME = "similar_name"
+    AI_KEYWORD = "ai_keyword"
+    AMBIGUOUS = "ambiguous"  # matched more than one inventory tool
