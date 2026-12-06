@@ -19,6 +19,11 @@ export const queryKeys = {
   observations: (orgId: string, id: string) => ["org", orgId, "ai-tools", "observations", id] as const,
   summary: (orgId: string) => ["org", orgId, "ai-tools", "summary"] as const,
   catalog: (orgId: string, q: string) => ["org", orgId, "catalog", q] as const,
+  integrations: (orgId: string) => ["org", orgId, "integrations"] as const,
+  syncRuns: (orgId: string) => ["org", orgId, "integrations", "runs"] as const,
+  discovered: (orgId: string) => ["org", orgId, "discovered"] as const,
+  discoveredList: (orgId: string, status: string) => ["org", orgId, "discovered", status] as const,
+  toolOptions: (orgId: string) => ["org", orgId, "ai-tools", "options"] as const,
 };
 
 export function useMe() {

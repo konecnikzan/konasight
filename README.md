@@ -29,6 +29,7 @@ Docker, [uv](https://docs.astral.sh/uv/), Node 24 with pnpm (`corepack enable pn
 make setup          # creates .env (with a fresh auth secret), installs deps, starts Postgres + Mailpit, migrates
 make dev-backend    # http://localhost:8000  (API docs: /api/docs)
 make dev-frontend   # http://localhost:3000
+make dev-worker     # Celery worker + beat (integration syncs); needs Redis from `make infra`
 ```
 
 Or run everything in containers: `make up` (after `make setup` has created `.env` and migrated).
@@ -86,3 +87,28 @@ All configuration is environment-based; see [.env.example](.env.example). Never 
 | `AUTH_DATABASE_URL` | frontend | Role `konasight_auth`, owner of the `auth` schema only |
 | `BACKEND_INTERNAL_URL` | frontend | Target of the `/api/v1/*` rewrite |
 | `MICROSOFT_*`, `GOOGLE_*` | frontend | Optional social sign-in; enabled only when set |
+| `APP_SECRET_KEY` | backend | Derives the PKCE verifier and nonce for integration connects (`make env` generates it) |
+| `REDIS_URL` | backend, worker | Celery broker |
+| `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET` | backend, worker | Microsoft Entra discovery; the integration shows "not set up" until both are set |
+
+## Microsoft Entra integration
+
+KonaSight reads enterprise applications from a customer's tenant with one multi-tenant app
+registration (see [ADR 0005](docs/adr/0005-entra-integration-and-jobs.md)). To set it up:
+
+1. In the Microsoft Entra admin center, go to **App registrations → New registration**.
+   Choose *Accounts in any organizational directory (multitenant)*.
+2. Add a **Web** redirect URI: `<APP_BASE_URL>/integrations/microsoft-entra/callback`
+   (locally `http://localhost:3000/integrations/microsoft-entra/callback`).
+3. **API permissions → Add a permission → Microsoft Graph → Application permissions →
+   `Application.Read.All`.** Do not add other permissions; KonaSight requests only this one.
+4. **Token configuration → Add optional claim → ID → `acct`.** KonaSight uses it to reject
+   guest accounts; without it, connecting fails with "integration misconfigured".
+5. **Certificates & secrets → New client secret.** Put the application (client) ID and the
+   secret value in `.env` as `ENTRA_CLIENT_ID` and `ENTRA_CLIENT_SECRET`. Never commit them.
+6. Restart the backend and run `make dev-worker`. In the app, open **AI discovery →
+   Integrations** and connect. The administrator who connects must be able to grant
+   tenant-wide admin consent for application permissions.
+
+Status: built and tested against Microsoft's documented APIs with faked Graph responses.
+It has not yet been verified against a real tenant.

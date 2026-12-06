@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, Boxes, Network, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Boxes, Network, Plug, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/shared/states";
 import { PageHeader } from "@/components/shared/page-header";
+import { useIntegrations } from "@/features/integrations/api";
 import { useInventorySummary } from "@/features/inventory/api";
 import { ApprovalBadge } from "@/features/inventory/approval-badge";
 import { useActiveOrganization } from "@/features/organizations/active-organization";
@@ -15,8 +16,8 @@ import type { ApprovalStatus, InventorySummary } from "@/lib/api/types";
 interface SetupStep {
   href: string;
   icon: LucideIcon;
-  title: "setupInventoryTitle" | "setupInviteTitle" | "setupDepartmentsTitle" | "setupSecurityTitle";
-  body: "setupInventoryBody" | "setupInviteBody" | "setupDepartmentsBody" | "setupSecurityBody";
+  title: "setupEntraTitle" | "setupInventoryTitle" | "setupInviteTitle" | "setupDepartmentsTitle" | "setupSecurityTitle";
+  body: "setupEntraBody" | "setupInventoryBody" | "setupInviteBody" | "setupDepartmentsBody" | "setupSecurityBody";
   visible: boolean;
 }
 
@@ -31,8 +32,13 @@ export function Overview() {
   const canRead = can("inventory:read");
   const summary = useInventorySummary(organizationId, canRead);
   const isEmpty = summary.data?.total === 0;
+  const canConnect = can("integrations:manage");
+  const integrations = useIntegrations(organizationId, canConnect);
+  const entra = integrations.data?.find((i) => i.provider === "microsoft_entra");
+  const entraOpen = Boolean(entra?.configured) && !["connected", "error"].includes(entra?.status ?? "");
 
   const steps: SetupStep[] = [
+    { href: "/integrations", icon: Plug, title: "setupEntraTitle", body: "setupEntraBody", visible: canConnect && entraOpen },
     { href: "/inventory", icon: Boxes, title: "setupInventoryTitle", body: "setupInventoryBody", visible: can("inventory:manage") && isEmpty },
     { href: "/settings/members", icon: Users, title: "setupInviteTitle", body: "setupInviteBody", visible: can("members:invite") },
     { href: "/settings/departments", icon: Network, title: "setupDepartmentsTitle", body: "setupDepartmentsBody", visible: can("departments:manage") },

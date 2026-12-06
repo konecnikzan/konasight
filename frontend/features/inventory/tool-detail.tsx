@@ -16,7 +16,7 @@ import { ErrorState, TableSkeleton } from "@/components/shared/states";
 import { useActiveOrganization } from "@/features/organizations/active-organization";
 import { useErrorMessage } from "@/hooks/use-error-message";
 import { Link } from "@/i18n/navigation";
-import type { AiTool, AiToolAlias } from "@/lib/api/types";
+import type { AiTool, AiToolAlias, Observation } from "@/lib/api/types";
 
 import { useAddAlias, useAiTool, useObservations, useRemoveAlias, useSetArchived } from "./api";
 import { ApprovalBadge } from "./approval-badge";
@@ -211,6 +211,7 @@ function EvidenceCard({ toolId }: { toolId: string }) {
                   <Badge variant="outline">{t(`confidence.${o.confidence}`)}</Badge>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{t(`observationTypeHint.${o.observation_type}`)}</p>
+                {o.source === "microsoft_entra" ? <EntraEvidence observation={o} /> : null}
                 <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                   {format.dateTime(new Date(o.observed_at), "long")}
                   {o.recorded_by
@@ -223,6 +224,36 @@ function EvidenceCard({ toolId }: { toolId: string }) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** Integration evidence as recorded: what the source reported, never usage. */
+function EntraEvidence({ observation }: { observation: Observation }) {
+  const t = useTranslations("inventory.detail.evidence");
+  const e = observation.evidence;
+  const str = (key: string) => (typeof e[key] === "string" ? (e[key] as string) : null);
+  const num = (key: string) => (typeof e[key] === "number" ? (e[key] as number) : 0);
+  const permissions = Array.isArray(e.application_permissions) ? (e.application_permissions as string[]) : [];
+  const lines: string[] = [];
+  const name = str("application");
+  if (name) {
+    const publisher = str("publisher");
+    lines.push(publisher ? `${t("application", { name })} ${t("publisher", { publisher })}` : t("application", { name }));
+  }
+  if (observation.observation_type === "application_discovered" && e.enabled === false) lines.push(t("disabled"));
+  if (observation.observation_type === "application_assigned") {
+    const values = { users: num("assigned_users"), groups: num("assigned_groups") };
+    lines.push(e.assignments_truncated ? t("assignedAtLeast", values) : t("assigned", values));
+    if (e.assignment_required === false) lines.push(t("assignmentOptional"));
+  }
+  if (permissions.length) lines.push(t("permissions", { permissions: permissions.join(", ") }));
+  if (!lines.length) return null;
+  return (
+    <ul className="mt-1 space-y-0.5 text-xs">
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
+      ))}
+    </ul>
   );
 }
 

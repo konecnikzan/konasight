@@ -104,6 +104,40 @@ neither.
 **Dashboard.** `GET /dashboard/summary` returns counts by approval status and category and the
 most recently added tools. The overview labels them as inventory counts, not measured usage.
 
+## Microsoft Entra discovery (Phase 2)
+
+See [ADR 0005](adr/0005-entra-integration-and-jobs.md) for the decisions.
+
+**Modules.** `app/integrations/` holds provider code only: `base.py` (the `DiscoveryClient`
+protocol, `SourceApplication`, `ApplicationSignals`, `IntegrationError`) and
+`microsoft_entra/` (Graph client, OAuth sign-in, normalization). Business logic is
+provider-neutral: `services/integrations.py` (connect, disconnect, sync requests,
+scheduling), `services/discovery_sync.py` (classification, evidence, the sync run) and
+`services/discovered_apps.py` (the review queue). Jobs live in `app/workers/`.
+
+**Tables.** `discovery_integrations` (one per organization and provider; connect state;
+status), `integration_sync_runs` (history, stats, error code, attempts) and
+`discovered_applications` (AI-related source applications, their signals, classification
+reason, review status and linked tool). `discovery_observations` gains a `fingerprint` for
+idempotent inserts. All three tables have RLS; the runtime role cannot delete from them.
+
+**Connect flow.** `POST /integrations/microsoft-entra/connect` returns the Microsoft
+sign-in URL. Microsoft redirects to the frontend callback page, which relays the query
+parameters to `POST …/callback`. After sign-in the response carries the admin-consent URL;
+after consent it carries the connected integration and the first sync is queued.
+
+**Sync.** Lists service principals, keeps AI-related ones, reads assignment counts and
+application permissions for those only, records observations, and marks applications that
+disappeared (`removed_at`). Failures are stored as error codes and shown on the
+Integrations page; the integration status becomes `error` until a sync succeeds.
+
+**Review queue.** `/discovery/applications` with `link`, `create-tool`, `ignore` and `reopen`
+actions (view: `inventory:read`; act: `inventory:manage`). Linking or adding records the
+application's evidence on the tool.
+
+**Permissions.** `integrations:read`: owner, administrator, security manager, read-only
+auditor. `integrations:manage`: owner, administrator, security manager.
+
 ## Audit trail
 
 `audit_logs` is append-only for the runtime role (INSERT/SELECT only). Phase 0 records
@@ -117,11 +151,14 @@ login events come with the Phase 4 governance work.
 
 | Item | When | Why |
 | --- | --- | --- |
-| Redis + background worker | Phase 2 (Entra sync) | Nothing in Phase 0 needs a queue; emails are sent synchronously. ARQ is in maintenance mode — choose ARQ vs. Celery then. |
+| Delegated OAuth grants (user consent) | On customer demand | Needs `Directory.Read.All`; Phase 2 reads only `Application.Read.All`. |
+| Sign-in activity / usage metrics from Entra | On customer demand | Needs audit-log permissions and licensing; no usage is shown without it. |
+| Real-tenant verification of Entra | Before release | Built against documented APIs with faked Graph responses. |
+| Email notifications for sync failures | Phase 4 | Failures are visible on the Integrations page. |
 | API rate limiting (FastAPI) | Before production | Better Auth already rate-limits auth endpoints. |
 | Audit-log viewer | Phase 4 | No Phase 0 use case. |
 | `organization_settings` table | When settings exist | `default_locale` lives on `organizations`. |
-| Playwright E2E | Phase 2 | Phase 0 and 1 flows were verified manually end-to-end. |
-| Merging duplicate tools | When a discovery source can create duplicates (Phase 2) | Manual entry already blocks exact and asks on similar duplicates. |
+| Playwright E2E | Phase 3 | Phase 0–2 flows are covered by API and component tests. |
+| Merging duplicate tools | When needed | Entra sync never auto-creates a tool when a similar one exists; uncertain matches go to the review queue. |
 | Inventory date-range filter | With usage data | `first/last_observed_at` only reflect manual entries today. |
 | Dark mode | Later | Tokens are ready; not a Phase 0 need. |

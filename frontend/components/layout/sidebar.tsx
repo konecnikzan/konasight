@@ -9,7 +9,9 @@ import {
   LayoutDashboard,
   LogOut,
   Network,
+  Plug,
   Plus,
+  SearchCheck,
   UserRound,
   Users,
   type LucideIcon,
@@ -35,7 +37,7 @@ import { cn } from "cn";
 
 interface NavItem {
   href: string;
-  label: "overview" | "inventory" | "organization" | "members" | "departments" | "profile";
+  label: "overview" | "inventory" | "review" | "integrations" | "organization" | "members" | "departments" | "profile";
   icon: LucideIcon;
   permission?: Permission;
 }
@@ -44,6 +46,8 @@ interface NavItem {
 const MAIN: NavItem[] = [{ href: "/overview", label: "overview", icon: LayoutDashboard }];
 const DISCOVERY: NavItem[] = [
   { href: "/inventory", label: "inventory", icon: Boxes, permission: "inventory:read" },
+  { href: "/discovery/review", label: "review", icon: SearchCheck, permission: "inventory:read" },
+  { href: "/integrations", label: "integrations", icon: Plug, permission: "integrations:read" },
 ];
 const SETTINGS: NavItem[] = [
   { href: "/settings/organization", label: "organization", icon: Building2 },
