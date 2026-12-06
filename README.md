@@ -13,7 +13,7 @@ integration is connected yet (Microsoft Entra is Phase 2).
 ## Repository layout
 
 ```
-backend/         FastAPI modular monolith (Python 3.14, SQLAlchemy 2, Alembic)
+backend/         FastAPI modular monolith (Python 3.15, SQLAlchemy 2, Alembic)
 frontend/        Next.js 16 App Router (Better Auth, next-intl, TanStack Query, shadcn/ui)
 infrastructure/  Docker Compose for local development, Postgres role bootstrap
 docs/            Architecture overview and ADRs
