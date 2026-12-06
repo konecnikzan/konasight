@@ -10,6 +10,10 @@ updates:
     schedule: { interval: weekly }
     groups:
       frontend: { patterns: ["*"] }
+    ignore:
+      # typescript-eslint supports TypeScript < 6.1; revisit when it supports 7.x.
+      - dependency-name: typescript
+        versions: [">=6.1"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
