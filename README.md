@@ -21,7 +21,7 @@ docs/            Architecture overview and ADRs
 
 ## Prerequisites
 
-Docker, [uv](https://docs.astral.sh/uv/), Node 24 with pnpm (`corepack enable pnpm`), GNU make.
+Docker, [uv](https://docs.astral.sh/uv/), Node 26 LTS (24 also works) with pnpm (`corepack enable pnpm`), GNU make.
 
 ## Local development
 
