@@ -65,7 +65,11 @@ describe("translation catalogs", () => {
       "member_not_found", "user_email_conflict", "auth_unavailable", "service_unavailable", "internal_error",
       "ai_tool_not_found", "ai_tool_archived", "catalog_entry_not_found", "invalid_website", "invalid_tool_name",
       "invalid_domain", "invalid_alias", "owner_not_member", "duplicate_tool", "possible_duplicate", "alias_taken",
-      "alias_protected", "alias_not_found",
+      "alias_protected", "alias_not_found", "integration_not_configured", "integration_already_connected",
+      "integration_not_connected", "invalid_connect_state", "connect_expired", "connect_declined", "consent_mismatch",
+      "consent_not_effective", "tenant_already_connected", "sync_in_progress", "queue_unavailable", "sign_in_failed",
+      "personal_account", "guest_account", "integration_misconfigured", "provider_unavailable",
+      "discovered_app_not_found", "discovered_app_already_linked", "discovered_app_not_ignored",
     ];
     for (const code of backendCodes) expect(enFlat[`errors.${code}`], code).toBeDefined();
   });

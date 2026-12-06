@@ -24,7 +24,9 @@ export type Permission =
   | "members:remove"
   | "departments:manage"
   | "inventory:read"
-  | "inventory:manage";
+  | "inventory:manage"
+  | "integrations:read"
+  | "integrations:manage";
 
 export interface Page<T> {
   items: T[];
@@ -129,7 +131,7 @@ export const APPROVAL_STATUSES = [
 ] as const;
 export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
 
-export type DiscoverySource = "manual";
+export type DiscoverySource = "manual" | "microsoft_entra";
 export type ObservationType =
   | "manual_entry"
   | "application_discovered"
@@ -215,4 +217,95 @@ export interface DuplicateMatch {
   name: string;
   reason: "name" | "domain" | "similar_name";
   archived: boolean;
+}
+
+// --- Discovery integrations ------------------------------------------------------
+
+export type IntegrationProvider = "microsoft_entra";
+export type ConnectionStatus = "not_connected" | "pending" | "connected" | "error" | "disconnected";
+export type SyncStatus = "queued" | "running" | "succeeded" | "failed";
+export type SyncTrigger = "initial" | "manual" | "scheduled";
+
+export interface SyncStats {
+  applications_scanned?: number;
+  ai_applications?: number;
+  tools_created?: number;
+  observations_recorded?: number;
+  pending_review?: number;
+}
+
+export interface SyncRun {
+  id: string;
+  trigger: SyncTrigger;
+  status: SyncStatus;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  stats: SyncStats;
+  error_code: string | null;
+  requested_by: UserRef | null;
+}
+
+export interface Integration {
+  provider: IntegrationProvider;
+  configured: boolean;
+  status: ConnectionStatus;
+  tenant_id: string | null;
+  connected_at: string | null;
+  connected_by: UserRef | null;
+  last_sync_at: string | null;
+  last_success_at: string | null;
+  last_error_code: string | null;
+  latest_run: SyncRun | null;
+  permissions: string[];
+}
+
+export interface ConnectCallbackResult {
+  next_url: string | null;
+  integration: Integration | null;
+}
+
+export const DISCOVERED_APP_STATUSES = ["pending_review", "matched", "linked", "ignored"] as const;
+export type DiscoveredAppStatus = (typeof DISCOVERED_APP_STATUSES)[number];
+export type DiscoveredAppReason =
+  | "tool_domain"
+  | "tool_name"
+  | "catalog_domain"
+  | "catalog_name"
+  | "similar_name"
+  | "ai_keyword"
+  | "ambiguous";
+
+export interface ToolRef {
+  id: string;
+  name: string;
+  archived: boolean;
+}
+
+export interface AppSignals {
+  enabled?: boolean;
+  assignment_required?: boolean | null;
+  assigned_users?: number;
+  assigned_groups?: number;
+  assignments_truncated?: boolean;
+  application_permissions?: string[];
+}
+
+export interface DiscoveredApplication {
+  id: string;
+  provider: IntegrationProvider;
+  name: string;
+  publisher: string | null;
+  app_id: string | null;
+  domains: string[];
+  reason: DiscoveredAppReason;
+  status: DiscoveredAppStatus;
+  tool: ToolRef | null;
+  suggested_tools: ToolRef[];
+  suggested_catalog: { key: string; name: string; vendor: string; category: AiToolCategory }[];
+  signals: AppSignals;
+  first_seen_at: string;
+  last_seen_at: string;
+  removed_at: string | null;
+  resolved_at: string | null;
 }

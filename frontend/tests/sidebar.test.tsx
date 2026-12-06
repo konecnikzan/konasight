@@ -70,4 +70,15 @@ describe("Sidebar", () => {
     expect(screen.getByText("AI discovery")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "AI inventory" })).toHaveAttribute("href", "/inventory");
   });
+
+  it("shows review and integrations only with their permissions", () => {
+    permissions = ["org:read", "inventory:read"];
+    const { unmount } = renderWithIntl(<Sidebar />);
+    expect(screen.getByRole("link", { name: "Discovery review" })).toHaveAttribute("href", "/discovery/review");
+    expect(screen.queryByRole("link", { name: "Integrations" })).not.toBeInTheDocument();
+    unmount();
+    permissions = ["org:read", "inventory:read", "integrations:read"];
+    renderWithIntl(<Sidebar />);
+    expect(screen.getByRole("link", { name: "Integrations" })).toHaveAttribute("href", "/integrations");
+  });
 });

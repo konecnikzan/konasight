@@ -21,3 +21,6 @@ htmlcov/
 
 # Node
 node_modules/
+
+# Celery beat local schedule
+celerybeat-schedule*

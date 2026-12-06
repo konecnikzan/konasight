@@ -66,7 +66,26 @@
     "possible_duplicate": "A tool with a similar name is already in the inventory.",
     "alias_taken": "This name or domain already identifies another tool.",
     "alias_protected": "This identifier comes from the tool's own name or website. Change those instead.",
-    "alias_not_found": "This identifier no longer exists."
+    "alias_not_found": "This identifier no longer exists.",
+    "integration_not_configured": "Microsoft Entra discovery is not set up on this KonaSight server.",
+    "integration_already_connected": "Microsoft Entra is already connected.",
+    "integration_not_connected": "Microsoft Entra is not connected.",
+    "invalid_connect_state": "This connection attempt is no longer valid. Start again from the Integrations page.",
+    "connect_expired": "The connection attempt timed out. Start again from the Integrations page.",
+    "connect_declined": "The sign-in or consent was cancelled or declined in Microsoft.",
+    "consent_mismatch": "Consent was granted for a different Microsoft tenant than the one you signed in to. Start again.",
+    "consent_not_effective": "Microsoft has not applied the consent yet. Wait a minute, then try again.",
+    "tenant_already_connected": "This Microsoft tenant is already connected to another KonaSight organization.",
+    "sync_in_progress": "A synchronization is already running.",
+    "queue_unavailable": "Background processing is unavailable. Try again later.",
+    "sign_in_failed": "The Microsoft sign-in could not be verified. Start again.",
+    "personal_account": "Sign in with a work or school account, not a personal Microsoft account.",
+    "guest_account": "Sign in with an account that belongs to your organization's tenant, not a guest account.",
+    "integration_misconfigured": "The KonaSight app registration is incomplete. Contact KonaSight support.",
+    "provider_unavailable": "Microsoft is not responding. Try again in a few minutes.",
+    "discovered_app_not_found": "This application was not found.",
+    "discovered_app_already_linked": "This application is already linked to the inventory.",
+    "discovered_app_not_ignored": "Only ignored applications can be reopened."
   },
   "roles": {
     "owner": "Owner",
@@ -185,7 +204,9 @@
     "language": "Language",
     "account": "Account menu",
     "discovery": "AI discovery",
-    "inventory": "AI inventory"
+    "inventory": "AI inventory",
+    "integrations": "Integrations",
+    "review": "Discovery review"
   },
   "overview": {
     "title": "Overview",
@@ -209,7 +230,9 @@
     "recentTitle": "Recently added",
     "viewInventory": "View inventory",
     "setupInventoryTitle": "Add your AI tools",
-    "setupInventoryBody": "Record the AI tools you already know about, such as ChatGPT or Copilot."
+    "setupInventoryBody": "Record the AI tools you already know about, such as ChatGPT or Copilot.",
+    "setupEntraTitle": "Connect Microsoft Entra",
+    "setupEntraBody": "Find the AI applications already connected to your Microsoft tenant."
   },
   "settings": {
     "title": "Settings",
@@ -371,7 +394,8 @@
       "blocked": "Blocked"
     },
     "source": {
-      "manual": "Manual entry"
+      "manual": "Manual entry",
+      "microsoft_entra": "Microsoft Entra ID"
     },
     "observationType": {
       "manual_entry": "Added manually",
@@ -472,7 +496,150 @@
       "identifierAdded": "Identifier added.",
       "identifierRemoved": "Identifier removed.",
       "removeIdentifier": "Remove {value}",
-      "identifierKind": "Identifier type"
+      "identifierKind": "Identifier type",
+      "evidence": {
+        "application": "Enterprise application “{name}”",
+        "publisher": "published by {publisher}",
+        "disabled": "Sign-in disabled in Entra",
+        "assigned": "Assigned to {users, plural, one {# user} other {# users}} and {groups, plural, one {# group} other {# groups}}",
+        "assignedAtLeast": "Assigned to at least {users, plural, one {# user} other {# users}} and {groups, plural, one {# group} other {# groups}}",
+        "assignmentOptional": "Assignment is not required, so other users may also be able to sign in.",
+        "permissions": "Application permissions: {permissions}"
+      }
     }
+  },
+  "integrations": {
+    "title": "Integrations",
+    "description": "Discovery sources that find AI tools in {organization}'s systems.",
+    "entra": {
+      "name": "Microsoft Entra ID",
+      "summary": "Finds AI applications registered as enterprise applications in your Microsoft tenant, who they are assigned to, and which permissions they hold.",
+      "status": {
+        "not_connected": "Not connected",
+        "pending": "Connecting",
+        "connected": "Connected",
+        "error": "Needs attention",
+        "disconnected": "Disconnected"
+      },
+      "notConfigured": "Microsoft Entra discovery is not set up on this KonaSight server yet.",
+      "readsTitle": "What KonaSight reads",
+      "reads": {
+        "applications": "Enterprise applications (names, publishers, website addresses)",
+        "assignments": "How many users and groups each AI application is assigned to (counts only, no names)",
+        "permissions": "Application permissions granted to AI applications"
+      },
+      "notReadsTitle": "What KonaSight does not read",
+      "notReads": {
+        "content": "Emails, files, chats or any content",
+        "signIns": "Sign-in activity or how often an application is used",
+        "userConsent": "Permissions that individual employees granted to applications themselves"
+      },
+      "storageNote": "Only applications that look AI-related are stored. Everything else is discarded after each sync.",
+      "evidenceNote": "An application being present or assigned does not prove anyone uses it. KonaSight labels this evidence accordingly.",
+      "permissionLabel": "Microsoft Graph permission (read-only, application):",
+      "consentNote": "Connecting needs an administrator who can grant tenant-wide consent for Microsoft Graph application permissions, such as a Privileged Role Administrator. You will sign in with Microsoft, then approve the permission.",
+      "connect": "Connect Microsoft Entra",
+      "connecting": "Redirecting to Microsoft…",
+      "reconnect": "Connect again",
+      "tenant": "Tenant ID",
+      "connectedBy": "Connected by {name} on {date}",
+      "lastSync": "Last synchronization",
+      "lastSuccess": "Last successful synchronization",
+      "never": "Never",
+      "syncNow": "Sync now",
+      "syncQueued": "Synchronization started.",
+      "syncing": "Synchronizing…",
+      "schedule": "KonaSight synchronizes automatically every few hours.",
+      "disconnect": "Disconnect",
+      "disconnectTitle": "Disconnect Microsoft Entra?",
+      "disconnectBody": "KonaSight stops synchronizing. Discovered tools and their evidence are kept. To revoke access completely, also delete the KonaSight application under Enterprise applications in the Microsoft Entra admin center.",
+      "disconnected": "Microsoft Entra disconnected.",
+      "errorTitle": "The last synchronization failed",
+      "historyTitle": "Synchronization history",
+      "historyEmpty": "No synchronizations yet."
+    },
+    "run": {
+      "trigger": {
+        "initial": "First sync",
+        "manual": "Manual",
+        "scheduled": "Scheduled"
+      },
+      "status": {
+        "queued": "Queued",
+        "running": "Running",
+        "succeeded": "Succeeded",
+        "failed": "Failed"
+      },
+      "columnStarted": "Started",
+      "columnTrigger": "Trigger",
+      "columnStatus": "Status",
+      "columnResult": "Result",
+      "stats": "{scanned, plural, one {# application} other {# applications}} scanned · {ai, plural, one {# AI-related} other {# AI-related}} · {review, plural, =0 {nothing to review} one {# to review} other {# to review}}"
+    },
+    "syncError": {
+      "authorization_failed": "KonaSight can no longer get access to your tenant. The consent may have been revoked or the application removed in Microsoft Entra. Disconnect and connect again.",
+      "permission_missing": "The Application.Read.All permission is missing. Disconnect and connect again to grant it.",
+      "provider_unavailable": "Microsoft did not respond. KonaSight will try again at the next scheduled synchronization.",
+      "provider_error": "Microsoft returned an unexpected response.",
+      "too_many_applications": "The tenant has more applications than KonaSight can read in one synchronization. Contact support.",
+      "integration_disconnected": "The integration was disconnected before the synchronization ran.",
+      "queue_unavailable": "Background processing was unavailable.",
+      "internal_error": "An unexpected error occurred.",
+      "unknown": "The synchronization failed ({code})."
+    },
+    "callback": {
+      "title": "Connecting Microsoft Entra",
+      "working": "Finishing the connection…",
+      "redirecting": "Continuing to Microsoft…",
+      "connected": "Microsoft Entra connected. The first synchronization has started.",
+      "failedTitle": "The connection could not be completed",
+      "retry": "Try again",
+      "back": "Back to Integrations",
+      "missing": "This page is opened by Microsoft after signing in. Start from the Integrations page."
+    }
+  },
+  "review": {
+    "title": "Discovery review",
+    "description": "Applications found by integrations that might be AI tools. Decide whether they belong in the inventory.",
+    "filter": {
+      "pending_review": "Needs review",
+      "matched": "Matched automatically",
+      "linked": "Linked by you",
+      "ignored": "Ignored",
+      "all": "All"
+    },
+    "emptyPending": "Nothing to review. Applications that might be AI tools appear here after a synchronization.",
+    "empty": "No applications.",
+    "noIntegration": "Connect a discovery source to find AI applications automatically.",
+    "goIntegrations": "Go to Integrations",
+    "reason": {
+      "tool_domain": "Same domain as an inventory tool",
+      "tool_name": "Same name as an inventory tool",
+      "catalog_domain": "Known AI tool (by domain)",
+      "catalog_name": "Known AI tool (by name)",
+      "similar_name": "Name similar to a known AI tool",
+      "ai_keyword": "Name suggests an AI application",
+      "ambiguous": "Matches more than one inventory tool"
+    },
+    "from": "Found in {source}",
+    "removed": "No longer in the source",
+    "linkedTo": "Linked to",
+    "suggestions": "Possible matches:",
+    "users": "{users, plural, =0 {Not assigned to users} one {Assigned to # user} other {Assigned to # users}}",
+    "groups": "{groups, plural, =0 {} one {and # group} other {and # groups}}",
+    "permissions": "{count, plural, one {# application permission} other {# application permissions}}",
+    "link": "Link to tool",
+    "linkTitle": "Link {name} to an inventory tool",
+    "linkDescription": "Evidence from this application will be recorded for the selected tool.",
+    "chooseTool": "Choose a tool",
+    "linked": "Linked to {name}.",
+    "add": "Add to inventory",
+    "added": "Added to the inventory for review.",
+    "addSimilarTitle": "Similar tools already exist",
+    "addAnyway": "Add anyway",
+    "ignore": "Ignore",
+    "ignored": "Application ignored. It will not be suggested again.",
+    "reopen": "Reopen",
+    "reopened": "Application moved back to review."
   }
 }
